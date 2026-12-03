@@ -76,7 +76,15 @@
     "groupme": "pending"
   },
   "results": {
-    "feed": {},
+    "feed": {
+      "preparedRevision": 1,
+      "image": "https://asme-osu.github.io/ASME-Social-Hub/media/2026-27/2026-12-10-asme-study-tables-feed.jpg",
+      "images": [
+        "https://asme-osu.github.io/ASME-Social-Hub/media/2026-27/2026-12-10-asme-study-tables-feed.jpg"
+      ],
+      "caption": "ASME Study Tables\n\nStudy tables for upcoming finals! See flyer for more details.\n\nThursday, December 10, 2026 at 5:30 PM\nScott Laboratory E141\n\n#ASME #Engineering #OhioState",
+      "containerId": "18438662239198294"
+    },
     "story": {},
     "groupme": {},
     "insights": []
