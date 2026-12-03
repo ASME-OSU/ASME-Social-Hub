@@ -71,7 +71,7 @@
   "revision": 1,
   "cancelled": false,
   "status": {
-    "feed": "pending",
+    "feed": "done",
     "story": "pending",
     "groupme": "pending"
   },
@@ -84,12 +84,20 @@
       ],
       "caption": "ASME Study Tables\n\nStudy tables for upcoming finals! See flyer for more details.\n\nThursday, December 10, 2026 at 5:30 PM\nScott Laboratory E141\n\n#ASME #Engineering #OhioState",
       "containerId": "18438662239198294",
-      "publishAttemptedAt": "2026-12-03T19:38:05.833Z"
+      "publishAttemptedAt": "2026-12-03T19:38:05.833Z",
+      "mediaId": "18113590318934454",
+      "postedAt": "2026-12-03T19:38:05.833Z"
     },
     "story": {},
     "groupme": {},
     "insights": []
   },
-  "log": [],
+  "log": [
+    {
+      "at": "2026-12-03T19:38:05.833Z",
+      "channel": "feed",
+      "message": "Published"
+    }
+  ],
   "flyerUrl": "https://raw.githubusercontent.com/ASME-OSU/ASME-Social-Hub/main/assets/uploads/2026-12-10-asme-study-tables-1793068368434-1.png"
 }
