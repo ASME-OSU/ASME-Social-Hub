@@ -95,7 +95,19 @@
       "botAttemptedAt": "2026-12-04T01:23:06.600Z",
       "botSentAt": "2026-12-04T01:23:06.600Z"
     },
-    "insights": []
+    "insights": [
+      {
+        "channel": "feed",
+        "day": 1,
+        "mediaId": "18113590318934454",
+        "recordedAt": "2026-12-04T19:46:32.709Z",
+        "metrics": {
+          "reach": 116,
+          "likes": 3,
+          "saved": 0
+        }
+      }
+    ]
   },
   "log": [
     {
