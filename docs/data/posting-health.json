@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T10:07:48.250Z",
+  "generatedAt": "2026-12-04T01:23:10.241Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2026-12-03T10:07:47.403Z",
+    "checkedAt": "2026-12-04T01:23:09.995Z",
     "expiresAt": "2027-01-31T05:44:16.752Z",
-    "daysRemaining": 58.817006354166665
+    "daysRemaining": 58.18132820601852
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
@@ -1798,14 +1798,14 @@
             "daysBefore": 7,
             "time": "12:00"
           },
-          "status": "pending",
-          "mediaId": null,
-          "postedAt": null,
+          "status": "done",
+          "mediaId": "18113590318934454",
+          "postedAt": "2026-12-03T19:38:05.833Z",
           "eventId": null,
           "syncedRevision": null,
           "botSentAt": null,
           "deletedAt": null,
-          "publishAttemptedAt": null,
+          "publishAttemptedAt": "2026-12-03T19:38:05.833Z",
           "createAttemptedAt": null,
           "botAttemptedAt": null
         },
@@ -1853,11 +1853,11 @@
           "postedAt": null,
           "eventId": null,
           "syncedRevision": null,
-          "botSentAt": null,
+          "botSentAt": "2026-12-04T01:23:06.600Z",
           "deletedAt": null,
           "publishAttemptedAt": null,
           "createAttemptedAt": null,
-          "botAttemptedAt": null
+          "botAttemptedAt": "2026-12-04T01:23:06.600Z"
         },
         "linkedin": {
           "enabled": false,
