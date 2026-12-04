@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T21:36:23.039Z",
+  "generatedAt": "2026-12-04T23:03:59.857Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2026-12-04T21:36:22.803Z",
+    "checkedAt": "2026-12-04T23:03:59.586Z",
     "expiresAt": "2027-01-31T05:44:16.752Z",
-    "daysRemaining": 57.33881885416667
+    "daysRemaining": 57.277976458333335
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
