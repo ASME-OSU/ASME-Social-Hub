@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T20:47:24.241Z",
+  "generatedAt": "2026-12-05T21:09:50.224Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,7 +30,7 @@
     "status": "unknown",
     "warning": false,
     "configured": false,
-    "checkedAt": "2026-12-05T20:47:24.118Z",
+    "checkedAt": "2026-12-05T21:09:50.069Z",
     "expiresAt": null,
     "daysRemaining": null
   },
