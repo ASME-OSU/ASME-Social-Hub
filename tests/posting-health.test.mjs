@@ -79,3 +79,10 @@ test('public health reports independent GroupMe timing and follow-up receipts wi
  const record=health({campaigns:[c]}).campaigns[0].channels.groupme;
  assert.equal(record.dueAt,'2026-11-03T14:30:00.000Z');assert.equal(record.followUp.dueAt,'2026-11-07T22:00:00.000Z');assert.equal(record.followUp.status,'failed');assert.equal(record.followUp.enabled,true);assert.equal(JSON.stringify(record).includes('PRIVATE_SENTINEL'),false);
 });
+test('the feed reports the last live dispatcher pass from any trigger, without run IDs',()=>{
+  const feed=health({dispatcher:{lastLiveRunAt:'2026-12-05T13:29:52.174Z',lastLiveRunStatus:'success',lastSuccessfulLiveRunAt:'2026-12-05T13:29:52.174Z',runId:'47525288648',event:'workflow_dispatch'}});
+  assert.deepEqual(feed.dispatcher,{lastLiveRunAt:'2026-12-05T13:29:52.174Z',lastLiveRunStatus:'success',lastSuccessfulLiveRunAt:'2026-12-05T13:29:52.174Z'});
+  assert.equal(feed.schemaVersion,1);
+  assert.deepEqual(health().dispatcher,{lastLiveRunAt:null,lastLiveRunStatus:null,lastSuccessfulLiveRunAt:null});
+  assert.equal(health({dispatcher:{lastLiveRunStatus:'<b>'}}).dispatcher.lastLiveRunStatus,null);
+});

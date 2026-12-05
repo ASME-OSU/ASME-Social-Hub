@@ -18,6 +18,20 @@ function safeHint(error) {
   return 'Check Actions secrets, API availability, and the recorded processing stage.';
 }
 
+// Public Actions logs must not carry raw API responses, so only causes this
+// repository raises itself are printed verbatim; anything else is named by type.
+export function dispatchFailureDetail(error) {
+  const parts=[];
+  for(let e=error,depth=0;e&&depth<4;e=e.cause,depth++) {
+    const message=String(e?.message||''), output=message+' '+String(e?.stderr||'');
+    if(/^(Durable campaign checkpoint failed|Checkpoint file is outside repository|Dispatcher lock exists)/.test(message)) parts.push(message);
+    else if(/non-fast-forward|\[rejected\]|fetch first|failed to push/i.test(output)) parts.push('git push was rejected because main changed during the run');
+    else if(/EEXIST/.test(output)) parts.push('another dispatcher run holds the lock');
+    else if(/^(Invalid |Missing |Campaign |End must|Food must|Configuration is required)/.test(message)) parts.push(message.slice(0,200));
+    else parts.push(`${e?.name||'Error'} (details withheld from public logs)`);
+  }
+  return `Cause: ${parts.join(' <- ')}. ${safeHint(error)}`;
+}
 export async function dispatch({root=process.cwd(),now=new Date(),dryRun=false,services,checkpoint}={}) {
   now=new Date(now); if(!Number.isFinite(+now)) throw new Error('Invalid current time');
   const config=validateConfig(JSON.parse(await readFile(path.join(root,'config/chapter.json'),'utf8')));
@@ -120,4 +134,4 @@ export async function dispatch({root=process.cwd(),now=new Date(),dryRun=false,s
     return actions;
   } finally { if(!dryRun) await rmdir(lock); }
 }
-if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) dispatch({dryRun:process.argv.includes('--dry-run'),checkpoint:process.env.CAMPAIGN_GIT_CHECKPOINT==='1' ? (await import('./git-checkpoint.mjs')).gitCheckpoint : undefined}).then(actions=>{ console.log(JSON.stringify({actions,failures:actions.filter(a=>a.outcome==='failed')},null,2)); if(actions.some(a=>a.outcome==='failed')) process.exitCode=1; }).catch(()=>{console.error('Dispatch failed. Check configuration, campaign validation, and dispatcher lock.');process.exitCode=1;});
+if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) dispatch({dryRun:process.argv.includes('--dry-run'),checkpoint:process.env.CAMPAIGN_GIT_CHECKPOINT==='1' ? (await import('./git-checkpoint.mjs')).gitCheckpoint : undefined}).then(actions=>{ console.log(JSON.stringify({actions,failures:actions.filter(a=>a.outcome==='failed')},null,2)); if(actions.some(a=>a.outcome==='failed')) process.exitCode=1; }).catch(error=>{console.error('Dispatch failed. Check configuration, campaign validation, and dispatcher lock.');console.error(dispatchFailureDetail(error));process.exitCode=1;});

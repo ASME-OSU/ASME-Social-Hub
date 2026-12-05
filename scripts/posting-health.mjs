@@ -39,11 +39,14 @@ async function optionalJson(file) {
   try { return JSON.parse(await readFile(file,'utf8')); }
   catch(error) { if(error.code==='ENOENT') return null; throw error; }
 }
-export function postingHealth({config,campaigns,candidates,tokenWarning,now=new Date()}) {
+export function postingHealth({config,campaigns,candidates,tokenWarning,dispatcher,now=new Date()}) {
   return {
     schemaVersion:1,generatedAt:now.toISOString(),activeYear:text(config.activeYear),
     config:{timezone:text(config.timezone),defaultCadence:{feed:cadence(config.defaultCadence?.feed),story:cadence(config.defaultCadence?.story),linkedin:cadence(linkedinPlan({},config))},linkedin:{enabled:linkedinEnabled(config)},groupme:{enabled:config.integrations?.groupme?.enabled!==false,mode:config.integrations?.groupme?.mode==='bot'?'bot':'native'}},
     tokenWarning:tokenWarning ? {status:text(tokenWarning.status),warning:tokenWarning.warning===true,configured:tokenWarning.configured===true,checkedAt:timestamp(tokenWarning.checkedAt),expiresAt:timestamp(tokenWarning.expiresAt),daysRemaining:Number.isFinite(tokenWarning.daysRemaining)?tokenWarning.daysRemaining:null} : null,
+    // Last live dispatcher pass from any trigger (schedule, watchdog, insights catch-up).
+    // GitHub's scheduler often skips the 30-minute cron, so a schedule-only signal misleads.
+    dispatcher:{lastLiveRunAt:timestamp(dispatcher?.lastLiveRunAt),lastLiveRunStatus:['success','failed'].includes(dispatcher?.lastLiveRunStatus)?dispatcher.lastLiveRunStatus:null,lastSuccessfulLiveRunAt:timestamp(dispatcher?.lastSuccessfulLiveRunAt)},
     calendar:{feedUrl:text(config.icalUrl),generatedAt:timestamp(candidates?.generatedAt),candidates:(Array.isArray(candidates?.events)?candidates.events:[]).map(event=>{
       const feed=deadline({start:event.start},'feed',config),story=deadline({start:event.start},'story',config);
       return {id:text(event.id),title:text(event.title),start:text(event.start),end:text(event.end),allDay:event.allDay===true,uid:text(event.source?.uid),source:sourceIdentity(event.source),dueAt:{feed:feed.dueAt,story:story.dueAt},scheduleInvalid:{feed:feed.scheduleInvalid,story:story.scheduleInvalid}};
@@ -58,8 +61,8 @@ export function postingHealth({config,campaigns,candidates,tokenWarning,now=new 
 export async function writePostingHealth(root=process.cwd(),{campaigns,config,now=new Date()}={}) {
   config??=JSON.parse(await readFile(resolve(root,'config/chapter.json'),'utf8'));
   campaigns??=await readCampaigns(root);
-  const [candidates,tokenWarning]=await Promise.all([optionalJson(resolve(root,'data/candidates.json')),optionalJson(resolve(root,'data/token-warning.json'))]);
-  const health=postingHealth({config,campaigns,candidates,tokenWarning,now});
+  const [candidates,tokenWarning,dispatcher]=await Promise.all([optionalJson(resolve(root,'data/candidates.json')),optionalJson(resolve(root,'data/token-warning.json')),optionalJson(resolve(root,'data/dispatcher-health.json'))]);
+  const health=postingHealth({config,campaigns,candidates,tokenWarning,dispatcher,now});
   await writeJson(resolve(root,'docs/data/posting-health.json'),health);
   return health;
 }

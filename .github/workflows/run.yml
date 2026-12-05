@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     env:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -121,6 +121,22 @@ jobs:
         if: success() && inputs.task != 'refresh' && !inputs.dry_run
         with:
           path: docs
+      # GitHub Pages deploys fail intermittently ("No artifacts named github-pages",
+      # "Deployment failed, try again later") after posting has already succeeded and
+      # been committed. A deploy failure must not mark the posting run as failed:
+      # the Officer Hub reads the run conclusion as "scheduled posts are not going out".
+      # Retry once, then report a warning; the next run redeploys the latest state.
       - uses: actions/deploy-pages@v4
         if: success() && inputs.task != 'refresh' && !inputs.dry_run
         id: deployment
+        continue-on-error: true
+      - name: Wait before retrying the dashboard deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - uses: actions/deploy-pages@v4
+        if: steps.deployment.outcome == 'failure'
+        id: deployment-retry
+        continue-on-error: true
+      - name: Report a dashboard deploy that did not complete
+        if: steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
+        run: echo "::warning title=Dashboard not updated::Campaign state was saved, but GitHub Pages did not accept the deploy. The next scheduled run redeploys it."
