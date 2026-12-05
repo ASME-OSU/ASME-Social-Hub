@@ -1,4 +1,4 @@
-import {renderStoryDesign,validateStoryDesign} from './story-design.mjs?v=20261021-preview-stable';
+import {renderStoryDesign,validateStoryDesign} from './story-design.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = (value, fallback) => /^#[0-9a-f]{3,8}$/i.test(value || '') ? value : fallback;
 const safeUrl = value => { try { return new URL(value).protocol === 'https:' ? escape(value) : ''; } catch { return ''; } };

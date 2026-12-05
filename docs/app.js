@@ -19,7 +19,7 @@ import {mountHubGuide} from './hub-guide.mjs';
 import {mountEditorSections} from './editor-sections.mjs';
 import {mountCalendarSuggestions,calendarSuggestionPrefill,calendarSuggestionDate} from './calendar-suggestions.mjs';
 
-import {mountGroupMePreview} from './groupme-preview.mjs?v=20261021-groupme-button';
+import {mountGroupMePreview} from './groupme-preview.mjs';
 import {botAnnouncementText} from './groupme-message.mjs';
 import {campaignIsDeleted,prepareCampaignDeletion} from './campaign-delete.mjs';
 import {mountCampaignInstagramPreview} from './instagram-preview.mjs';
@@ -32,7 +32,7 @@ import {createFlyerUploads} from './flyer-uploads.mjs';
 import {createFeedImageGuard} from './image-policy.mjs';
 import {createStoryControls} from './story-controls.mjs';
 import {renderSocialLinks} from './social-links.mjs';
-import {createFlyerPreview} from './flyer-preview.mjs?v=20261021-posting-status';
+import {createFlyerPreview} from './flyer-preview.mjs';
 import {localInput,fromLocal,fireTime} from './time.mjs';
 import {eventTiming,mountEventTiming} from './event-timing.mjs';
 import {DEFAULT_CHANNELS,readChannelDefaults,saveChannelDefaults,resetChannelDefaults} from './channel-preferences.mjs';
