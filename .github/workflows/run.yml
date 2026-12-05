@@ -16,6 +16,7 @@ permissions:
   issues: write
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: campaign-repository
   cancel-in-progress: false
@@ -145,6 +146,14 @@ jobs:
             git fetch --no-tags origin main
             git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
           done
+      # Schedule a waiter for the next post due within 5.5 hours, so it goes out
+      # on time even when GitHub skips the 30-minute cron. Never fails the run.
+      - name: Schedule a wake-up for the next post
+        if: always() && !inputs.dry_run && !inputs.analytics_only && (inputs.task == 'dispatch' || inputs.task == 'insights' || inputs.task == 'render')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/wake-up.mjs schedule
       - name: Report actionable failures
         if: always() && !inputs.dry_run && !inputs.analytics_only
         env:

@@ -1,0 +1,34 @@
+name: Post wake-up
+# Started by run.yml when a post is due within 5.5 hours. Waits until that minute,
+# then starts the normal dispatcher. GitHub delays scheduled (cron) runs by hours;
+# workflow_dispatch requests start promptly. No publishing secrets are used here.
+run-name: Wake-up for ${{ inputs.at }}
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: UTC time the post is due, like 2026-12-10T17:00:00Z
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: post-wake-up-${{ inputs.at }}
+  cancel-in-progress: false
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/wake-up.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until the post is due, then start the dispatcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAKE_AT: ${{ inputs.at }}
+        run: node scripts/wake-up.mjs wait

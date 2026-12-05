@@ -47,6 +47,8 @@ GitHub cron is best-effort and can be late or disabled after prolonged inactivit
 
 The built-in watchdog checks every 10 minutes and considers the successful live heartbeat stale after 40 minutes. It suppresses requests while a dispatcher or scheduled Insights run is active, or a dispatch was requested within the last 20 minutes. This reduces ordinary recovery latency but cannot fix GitHub delaying both scheduled workflows.
 
+Wake-up runs cover most of that gap inside GitHub. After each live run, `scripts/wake-up.mjs schedule` finds the next feed, story, GroupMe or LinkedIn deadline between 2 minutes and 5.5 hours away and requests `post-wake-up.yml` for it (titled `Wake-up for <UTC time>`), unless a waiter for that time or earlier is already pending. The waiter sleeps until the due time and requests `dispatch.yml` with `dry_run: false`; because the dispatcher it starts schedules the next waiter, a busy week chains from post to post. Deadlines further out are picked up by a later cron run. A waiter occupies one runner for up to 5.5 hours; Actions minutes are free for public repositories. Cancel a pending waiter from the Actions tab to drop it; the next live run requests a new one if still needed.
+
 For independence from GitHub's scheduled-event delivery, run `node scripts/dispatch-watchdog.mjs` every 5 minutes on an always-on external scheduler with Node 22 or newer. Use a reviewed copy of the script; it has no npm dependencies. Provide these variables through the scheduler's secret store:
 
 - `GITHUB_REPOSITORY=ASME-OSU/ASME-Social-Hub`
