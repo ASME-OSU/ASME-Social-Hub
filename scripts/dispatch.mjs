@@ -39,7 +39,7 @@ export async function dispatch({root=process.cwd(),now=new Date(),dryRun=false,s
   if(!dryRun) { await mkdir(path.dirname(lock),{recursive:true}); try { await mkdir(lock); } catch(e) { if(e.code==='EEXIST') throw new Error('Dispatcher lock exists; check for an active run before removing data/.dispatch-lock'); throw e; } }
   const actions=[];
   try {
-    if(!dryRun && !services) { const [ig,gm,li]=await Promise.all([import('./ig.mjs'),import('./groupme.mjs'),import('./linkedin.mjs')]); services={ig:ig.createInstagramClient(),groupme:gm.createGroupMeClient(),postBotMessage:gm.postBotMessage,linkedin:li.createLinkedInClient()}; }
+    if(!dryRun && !services) { const [ig,gm,li]=await Promise.all([import('./ig.mjs'),import('./groupme.mjs'),import('./linkedin.mjs')]); services={ig:ig.createInstagramClient(),groupme:gm.createGroupMeClient(),postBotMessage:gm.postBotMessage,linkedin:li.createLinkedInClient({env:{...process.env,LINKEDIN_ORGANIZATION_ID:process.env.LINKEDIN_ORGANIZATION_ID||config.integrations?.linkedin?.organizationId||''}})}; }
     for(const c of await readCampaigns(root)) {
       if(c.demo || c.archived || c.year!==config.activeYear) continue;
       validateCampaign(c);

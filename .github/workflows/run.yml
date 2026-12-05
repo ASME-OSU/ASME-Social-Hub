@@ -27,38 +27,22 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
-    env:
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-      IG_TOKEN_EXPIRES_AT: ${{ secrets.IG_TOKEN_EXPIRES_AT }}
-      IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v25.0' }}
-      LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-      LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
-      LINKEDIN_ORGANIZATION_URN: ${{ vars.LINKEDIN_ORGANIZATION_URN }}
-      LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202610' }}
-      GROUPME_TOKEN: ${{ secrets.GROUPME_TOKEN }}
-      GROUPME_GROUP_ID: ${{ secrets.GROUPME_GROUP_ID }}
-      GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
-      OFFICERS_GROUPME_BOT_ID: ${{ secrets.OFFICERS_GROUPME_BOT_ID }}
-      LINKEDIN_ORGANIZATION_ID: ${{ secrets.LINKEDIN_ORGANIZATION_ID || '116454259' }}
-      SECRETS_ADMIN_PAT: ${{ secrets.SECRETS_ADMIN_PAT }}
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Configure checkpoint identity
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Cache flyer revision markers
         if: inputs.task == 'render'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .local/render
           key: flyer-markers-${{ runner.os }}-v2-${{ hashFiles('scripts/render-flyers.mjs', 'docs/flyer-render.mjs', 'docs/story-design.mjs', 'docs/image-policy.mjs', 'docs/carousel.mjs', 'config/**', 'templates/**', 'docs/assets/fonts/**', 'docs/assets/logos/**') }}-${{ hashFiles('data/campaigns/**') }}
@@ -73,6 +57,17 @@ jobs:
       - name: Dispatch
         if: inputs.task == 'dispatch' && !inputs.analytics_only
         env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v25.0' }}
+          GROUPME_TOKEN: ${{ secrets.GROUPME_TOKEN }}
+          GROUPME_GROUP_ID: ${{ secrets.GROUPME_GROUP_ID }}
+          GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
+          LINKEDIN_ORGANIZATION_URN: ${{ vars.LINKEDIN_ORGANIZATION_URN }}
+          LINKEDIN_ORGANIZATION_ID: ${{ secrets.LINKEDIN_ORGANIZATION_ID }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202610' }}
           CAMPAIGN_GIT_CHECKPOINT: ${{ !inputs.dry_run && '1' || '0' }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -80,6 +75,17 @@ jobs:
       - name: Catch up due campaigns during scheduled insights
         if: inputs.task == 'insights' && github.event_name == 'schedule' && !inputs.dry_run && !inputs.analytics_only
         env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v25.0' }}
+          GROUPME_TOKEN: ${{ secrets.GROUPME_TOKEN }}
+          GROUPME_GROUP_ID: ${{ secrets.GROUPME_GROUP_ID }}
+          GROUPME_BOT_ID: ${{ secrets.GROUPME_BOT_ID }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
+          LINKEDIN_ORGANIZATION_URN: ${{ vars.LINKEDIN_ORGANIZATION_URN }}
+          LINKEDIN_ORGANIZATION_ID: ${{ secrets.LINKEDIN_ORGANIZATION_ID }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION || '202610' }}
           CAMPAIGN_GIT_CHECKPOINT: '1'
         run: node scripts/dispatch.mjs
       - name: Calendar suggestions
@@ -87,15 +93,36 @@ jobs:
         run: node scripts/tasks.mjs calendar
       - name: Insights
         if: inputs.task == 'insights'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v25.0' }}
         run: node scripts/insights.mjs
+      # Secrets can't be read in a step's `if`, so check presence in its own step.
+      # SECRETS_ADMIN_PAT can rewrite this repository's secrets: it exists only here.
+      - name: Check token refresh credentials
+        id: refresh-ready
+        if: inputs.task == 'refresh'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SECRETS_ADMIN_PAT: ${{ secrets.SECRETS_ADMIN_PAT }}
+        run: echo "ready=$([ -n "$IG_ACCESS_TOKEN" ] && [ -n "$SECRETS_ADMIN_PAT" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Refresh Instagram token
-        if: inputs.task == 'refresh' && env.IG_ACCESS_TOKEN != '' && env.SECRETS_ADMIN_PAT != ''
+        if: inputs.task == 'refresh' && steps.refresh-ready.outputs.ready == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SECRETS_ADMIN_PAT: ${{ secrets.SECRETS_ADMIN_PAT }}
         run: node scripts/refresh-token.mjs
       - name: Maintenance checkpoint
         if: inputs.task == 'keepalive'
         run: node scripts/tasks.mjs keepalive
       - name: Check token expiry
         if: inputs.task != 'refresh' && inputs.task != 'render' && !inputs.analytics_only
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_TOKEN_EXPIRES_AT: ${{ secrets.IG_TOKEN_EXPIRES_AT }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
         run: node scripts/tasks.mjs expiry
       - name: Prepare Pages data
         if: inputs.task != 'refresh' && inputs.task != 'render' && !inputs.dry_run
@@ -113,11 +140,17 @@ jobs:
       - name: Report actionable failures
         if: always() && !inputs.dry_run && !inputs.analytics_only
         env:
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_TOKEN_EXPIRES_AT: ${{ secrets.IG_TOKEN_EXPIRES_AT }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_TOKEN_EXPIRES_AT: ${{ secrets.LINKEDIN_TOKEN_EXPIRES_AT }}
+          OFFICERS_GROUPME_BOT_ID: ${{ secrets.OFFICERS_GROUPME_BOT_ID }}
           RUN_FAILED: ${{ job.status == 'failure' && '1' || '0' }}
         run: node scripts/tasks.mjs alert
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
         if: success() && inputs.task != 'refresh' && !inputs.dry_run
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         if: success() && inputs.task != 'refresh' && !inputs.dry_run
         with:
           path: docs
@@ -126,14 +159,14 @@ jobs:
       # been committed. A deploy failure must not mark the posting run as failed:
       # the Officer Hub reads the run conclusion as "scheduled posts are not going out".
       # Retry once, then report a warning; the next run redeploys the latest state.
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
         if: success() && inputs.task != 'refresh' && !inputs.dry_run
         id: deployment
         continue-on-error: true
       - name: Wait before retrying the dashboard deploy
         if: steps.deployment.outcome == 'failure'
         run: sleep 45
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
         if: steps.deployment.outcome == 'failure'
         id: deployment-retry
         continue-on-error: true
