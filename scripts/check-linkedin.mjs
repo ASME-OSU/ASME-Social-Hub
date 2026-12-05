@@ -1,3 +1,4 @@
+import {setPostTime} from './post-window-helpers.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 export async function checkLinkedIn(browser,base){
@@ -13,7 +14,7 @@ export async function checkLinkedIn(browser,base){
  await form.locator('[name=feedEnabled]').uncheck();await form.locator('[name=storyEnabled]').uncheck();
  assert.equal(await form.locator('[name=linkedinEnabled]').isChecked(),false);
  await form.locator('[name=linkedinEnabled]').check();
- await form.locator('[name=linkedinDays]').fill('2');await form.locator('[name=linkedinTime]').fill('09:30');
+ await form.locator('[name=linkedinDays]').fill('2');await setPostTime(form,'linkedinTime','09:30');
  await form.locator('[name=linkedinCaption]').fill('Join our workshop (free) #ASME');
  assert.match(await page.locator('#linkedin-setup-note').innerText(),/paused/);
  assert.match(await page.locator('#schedule-preview').innerText(),/LinkedIn[\s\S]*Nov 13[\s\S]*paused/);

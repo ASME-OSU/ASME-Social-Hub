@@ -1,3 +1,4 @@
+import {setPostTime} from './post-window-helpers.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
@@ -167,11 +168,11 @@ export async function checkCampaignControls(browser,base) {
   await page.screenshot({path:'test-results/campaign-controls/instagram-editor-mobile.png'});
   await page.locator('#close-preview').click();await page.setViewportSize({width:1440,height:1000});
   await page.locator('[name=groupmeAnnounce]').check();
-  await page.locator('[name=feedDays]').fill('7');await page.locator('[name=feedTime]').fill('12:00');await page.locator('[name=groupmeDays]').fill('7');await page.locator('[name=groupmeTime]').fill('12:00');
+  await page.locator('[name=feedDays]').fill('7');await setPostTime(page,'feedTime','12:00');await page.locator('[name=groupmeDays]').fill('7');await setPostTime(page,'groupmeTime','12:00');
   await page.waitForSelector('#schedule-preview .schedule-warning[data-channel=feed][data-state=missed]');
   assert.match(await page.locator('#schedule-preview .schedule-warning[data-channel=feed]').textContent(),/will not be posted/i);
   assert.equal(await page.locator('#schedule-preview .schedule-warning[data-channel=groupme][data-state=missed]').count(),1);
-  await page.locator('[name=feedDays]').fill('6');await page.locator('[name=feedTime]').fill('18:00');
+  await page.locator('[name=feedDays]').fill('6');await setPostTime(page,'feedTime','18:00');
   await page.waitForSelector('#schedule-preview .schedule-warning[data-channel=feed][data-state=late]');
   assert.match(await page.locator('#schedule-preview .schedule-warning[data-channel=feed]').textContent(),/can still publish/i);
   await page.locator('[name=feedEnabled]').uncheck();assert.equal(await page.locator('#schedule-preview .schedule-warning[data-channel=feed]').count(),0);

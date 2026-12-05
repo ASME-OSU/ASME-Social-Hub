@@ -1,3 +1,4 @@
+import {setPostTime} from './post-window-helpers.mjs';
 import {checkHubAuditFixes} from './check-hub-audit-fixes.mjs';
 import {checkEditorGuard} from './check-editor-guard.mjs';
 import {checkLinkedIn} from './check-linkedin.mjs';
@@ -202,7 +203,7 @@ try {
  for(const [name,value] of Object.entries({title:'PNG upload fixture',start:'2026-11-21T18:30',end:'2026-11-21T20:00',location:'Scott E100'}))await page.locator(`[name=${name}]`).fill(value);
  assert.equal(await page.locator('[name=groupmeAnnounce]').isVisible(),true);
  assert.equal(await page.locator('[name=groupmeAnnounce]').isDisabled(),true);
- await page.locator('[name=feedTime]').fill('');await page.locator('[name=storyDays]').fill('');await page.locator('[name=feedEnabled]').uncheck();await page.locator('[name=storyEnabled]').uncheck();
+ await setPostTime(page,'feedTime','');await page.locator('[name=storyDays]').fill('');await page.locator('[name=feedEnabled]').uncheck();await page.locator('[name=storyEnabled]').uncheck();
  await page.locator('[name=flyer]').setInputFiles({name:'fake.png',mimeType:'image/png',buffer:Buffer.from('not a real PNG')});
  await page.locator('#save-button').click();await page.waitForSelector('#form-error:not([hidden])');assert.equal(writes.length,2);
  const pngBytes=await readFile('docs/assets/logos/social-hub-512.png');

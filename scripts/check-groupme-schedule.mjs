@@ -1,3 +1,4 @@
+import {setPostTime} from './post-window-helpers.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {botAnnouncementText} from '../docs/groupme-message.mjs';
@@ -28,9 +29,9 @@ export async function checkGroupMeSchedule(browser,base){
   for(const [name,value] of Object.entries({title:'GroupMe schedule fixture',start:'2026-11-20T18:30',end:'2026-11-20T20:00',location:'Scott E100',description:'Build and meet engineers.'}))await page.locator(`[name=${name}]`).fill(value);
   await page.locator('[name=feedEnabled]').uncheck();await page.locator('[name=storyEnabled]').uncheck();await page.locator('[name=groupmeAnnounce]').check();
   assert.equal(await page.locator('[name=feedDays]').isDisabled(),true,'GroupMe no longer depends on feed fields');
-  await page.locator('[name=groupmeDays]').fill('5');await page.locator('[name=groupmeTime]').fill('09:30');await page.locator('[name=groupmeFollowUp]').check();
+  await page.locator('[name=groupmeDays]').fill('5');await setPostTime(page,'groupmeTime','09:30');await page.locator('[name=groupmeFollowUp]').check();
   assert.equal(await page.locator('[name=groupmeFollowUpDays]').inputValue(),'1');assert.match(await page.locator('#schedule-preview').textContent(),/GroupMe follow-up/);
-  await page.locator('[name=groupmeFollowUpTime]').fill('17:00');
+  await setPostTime(page,'groupmeFollowUpTime','17:00');
   await page.locator('[name=groupmeFormat]').selectOption('invite');await page.locator('#preview-groupme-message').click();
   const preview=page.locator('#groupme-message-preview');assert.match(await preview.locator('.gm-message-text').textContent(),/You’re invited/);
   await page.locator('[data-shuffle-groupme=initial]').click();assert.notEqual(await page.locator('[name=groupmeFormat]').inputValue(),'invite');
