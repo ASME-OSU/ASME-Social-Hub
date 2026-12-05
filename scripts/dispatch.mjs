@@ -24,7 +24,7 @@ export function dispatchFailureDetail(error) {
   const parts=[];
   for(let e=error,depth=0;e&&depth<4;e=e.cause,depth++) {
     const message=String(e?.message||''), output=message+' '+String(e?.stderr||'');
-    if(/^(Durable campaign checkpoint failed|Checkpoint file is outside repository|Dispatcher lock exists)/.test(message)) parts.push(message);
+    if(/^(Durable campaign checkpoint failed|Checkpoint file is outside repository|Dispatcher lock exists|Campaign [A-Za-z0-9_-]+ changed on main during dispatch)/.test(message)) parts.push(message);
     else if(/non-fast-forward|\[rejected\]|fetch first|failed to push/i.test(output)) parts.push('git push was rejected because main changed during the run');
     else if(/EEXIST/.test(output)) parts.push('another dispatcher run holds the lock');
     else if(/^(Invalid |Missing |Campaign |End must|Food must|Configuration is required)/.test(message)) parts.push(message.slice(0,200));
