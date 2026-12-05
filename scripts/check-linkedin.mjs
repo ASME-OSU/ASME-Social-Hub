@@ -24,7 +24,7 @@ export async function checkLinkedIn(browser,base){
  assert.equal(await page.locator('#linkedin-preview-panel').evaluate(el=>Boolean(el.closest('.editor-preview-pane'))),true);
  assert.equal(await page.locator('#linkedin-preview-panel').isVisible(),true);
  assert.equal(await page.locator('.linkedin-caption').innerText(),'Join our workshop (free) #ASME');
- await page.locator('.editor-preview-pane').screenshot({path:'/private/tmp/linkedin-editor-desktop.png'});
+ await page.locator('.editor-preview-pane').screenshot({path:'test-results/linkedin-editor-desktop.png'});
  await page.locator('#enlarge-preview').click();assert.equal(await page.locator('#preview-dialog #linkedin-preview-panel').isVisible(),true);
  await page.locator('#preview-dialog [data-preview-format=feed]').click();assert.equal(await page.locator('#linkedin-preview-panel').isVisible(),false);
  await page.locator('#preview-dialog [data-preview-format=linkedin]').click();await page.locator('#close-preview').click();
@@ -44,7 +44,7 @@ export async function checkLinkedIn(browser,base){
  await page.locator('#artwork-preview [data-preview-format=linkedin]').click();
  await page.locator('#mobile-preview').click();
  assert.equal(await page.locator('#preview-dialog #linkedin-preview-panel').isVisible(),true);
- await page.locator('#preview-dialog').screenshot({path:'/private/tmp/linkedin-editor-mobile.png'});
+ await page.locator('#preview-dialog').screenshot({path:'test-results/linkedin-editor-mobile.png'});
  for(const width of [390,320]){await page.setViewportSize({width,height:844});for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});assert.equal(await page.locator('#preview-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);assert.equal(await page.locator('#preview-dialog [data-preview-format=linkedin]').isVisible(),true);}}
  await page.locator('#close-preview').click();
  assert.ok(await page.locator('#linkedin-controls').evaluate(el=>el.getBoundingClientRect().width<=390));
