@@ -19,9 +19,9 @@
     "check:browser": "node scripts/browser-check.mjs"
   },
   "dependencies": {
-    "node-ical": "0.26.1"
+    "node-ical": "0.27.7"
   },
   "devDependencies": {
-    "playwright": "1.61.1"
+    "playwright": "1.65.2"
   }
 }
