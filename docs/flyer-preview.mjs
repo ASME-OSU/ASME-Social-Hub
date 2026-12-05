@@ -1,7 +1,7 @@
 import {createInstagramPost} from './instagram-preview.mjs';
 import {captionFor} from './caption.mjs';
 import {feedImageIssue,measureImage} from './image-policy.mjs';
-import {flyerHtml,fitFlyerDocument} from './flyer-render.mjs?v=20261021-centered-tabs';
+import {flyerHtml,fitFlyerDocument} from './flyer-render.mjs';
 import {fromLocal} from './time.mjs';
 
 const styles=new Set(['blueprint','editorial','refined-blueprint','editorial-poster','assembly-card']);

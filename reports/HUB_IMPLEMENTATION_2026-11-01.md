@@ -24,6 +24,6 @@ Inspected light desktop and dark phone layouts and tested both appearances acros
 - New workflow browser checks passed for caption limits, draft export, preserved defaults, editor protection, carousel preview versus reordering, attention on past events, fresh repository receipts, initial-load recovery, and light/dark contrast.
 - All browser regression groups and final JPEG rendering checks passed, including campaign modals, academic years, GroupMe/LinkedIn previews, editor layouts, Story designs, saves/exports, conflict handling, and receipt preservation. Checks were completed in resumed runs after updating obsolete fixture expectations; test API writes remain mocked.
 
-Visual examples: [light desktop](test-results/ui-refinement/after-dashboard-light.png), [dark phone campaign cards](test-results/campaign-cards/390-dark.png), and [dark member page](test-results/member-event/dark-mobile.png).
+Visual examples: [light desktop](../test-results/ui-refinement/after-dashboard-light.png), [dark phone campaign cards](../test-results/campaign-cards/390-dark.png), and [dark member page](../test-results/member-event/dark-mobile.png).
 
 Changes are in the local workspace. No social posts, announcements, or deployment requests were sent.

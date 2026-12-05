@@ -7,6 +7,8 @@ export async function checkEditorLayout(browser,base){
   const context=await browser.newContext({viewport:{width,height},colorScheme:theme,reducedMotion:'reduce'});
   try{
    const page=await context.newPage();
+   // Fixture dates are in November 2026; pin the clock so they stay in the future.
+   await page.clock.install({time:new Date('2026-10-20T16:00:00Z')});
    await page.route('**/data/archive-index.json',r=>r.fulfill({json:{campaigns:[]}}));
    await page.route('**/data/candidates.json',r=>r.fulfill({json:{events:[],changes:[]}}));
    await page.goto(base);await page.locator('#new-campaign:not([disabled])').click();
