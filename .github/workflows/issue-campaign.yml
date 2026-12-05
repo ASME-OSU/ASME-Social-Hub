@@ -3,23 +3,23 @@ on:
   issues:
     types: [opened, reopened]
 permissions:
-  contents: write
-  issues: write
-  pages: write
-  id-token: write
+  contents: read
 jobs:
   import:
     if: startsWith(github.event.issue.title, '[Campaign]')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     concurrency:
       group: campaign-repository
       cancel-in-progress: false
       queue: max
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Import validated campaign from authorized officer
@@ -41,7 +41,12 @@ jobs:
           git add data/campaigns
           if ! git diff --cached --quiet; then
             git commit -m 'Import officer campaign request'
-            git push origin HEAD:main
+            # main may have moved (dispatcher receipts, officer saves) since checkout.
+            for attempt in 1 2 3; do
+              git push origin HEAD:main && break
+              [ "$attempt" = 3 ] && exit 1
+              git pull --rebase --no-edit origin main
+            done
           fi
       - name: Confirm durable import and close request
         env:
@@ -52,6 +57,11 @@ jobs:
           gh issue close "$ISSUE_NUMBER"
   publish:
     needs: import
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+      id-token: write
     uses: ./.github/workflows/run.yml
     with:
       task: render
