@@ -36,8 +36,11 @@ try {
  await checkHubAuditFixes(browser,base);
  // Existing fixtures intentionally abandon edits between scenarios. Exercise the
  // real discard action when their next action meets the new confirmation dialog.
+ // Every page in every check fails the run on a Content-Security-Policy violation.
+ const cspViolations=[],watchCsp=page=>page.on('console',message=>{if(/Content Security Policy/i.test(message.text()))cspViolations.push(`${page.url()}: ${message.text()}`);});
+ process.on('exit',()=>{if(cspViolations.length)console.error(`Content-Security-Policy violations:\n${[...new Set(cspViolations)].join('\n')}`);});
  const preparedPages=new WeakSet();
- async function prepareFixturePage(page){if(preparedPages.has(page))return page;preparedPages.add(page);await page.addLocatorHandler(page.locator('#editor-discard-dialog'),async()=>{await page.locator('[data-discard-edits]').click();});return page;}
+ async function prepareFixturePage(page){if(preparedPages.has(page))return page;preparedPages.add(page);watchCsp(page);await page.addLocatorHandler(page.locator('#editor-discard-dialog'),async()=>{await page.locator('[data-discard-edits]').click();});return page;}
  const newContext=browser.newContext.bind(browser),newPage=browser.newPage.bind(browser);
  browser.newContext=async(...args)=>{const context=await newContext(...args),create=context.newPage.bind(context);context.newPage=async(...options)=>prepareFixturePage(await create(...options));return context;};
  browser.newPage=async(...args)=>prepareFixturePage(await newPage(...args));
@@ -288,5 +291,6 @@ try {
   await cp(target,'test-results/flyer-feed.jpg');
   await cp(join(root,`docs/media/2026-27/${fixture.id}-story.jpg`),'test-results/flyer-story.jpg');
  } finally {await rm(root,{recursive:true,force:true});}
+ if(cspViolations.length)throw Error(`Content-Security-Policy violations:\n${[...new Set(cspViolations)].join('\n')}`);
  console.log('Browser checks passed: live flyer preview, style and format switching, custom image overrides, uploaded artwork, mobile preview, export, timezone, food toggle, examples, duplication, archive filters, mobile layout, console, GitHub writes, preserved scheduler state, edit conflicts, and real JPEG rendering.');
 } finally {if(browser)await browser.close();server.kill();}
