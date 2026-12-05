@@ -1,3 +1,4 @@
+import {setPostTime} from './post-window-helpers.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {checkContrast} from './check-themes.mjs';
@@ -41,7 +42,7 @@ export async function checkHubAuditFixes(browser,base){
   await page.getByRole('button',{name:'Move earlier: image 2',exact:true}).click();await page.locator('[data-close=editor]').first().click();await page.locator('#editor-discard-dialog').waitFor({state:'visible'});await page.locator('[data-discard-edits]').click();
   await page.locator('#new-campaign').click();
   await page.locator('[name=title]').fill('Officer custom title');await page.locator('[name=start]').fill('2026-12-15T18:30');await page.locator('[name=end]').fill('2026-12-15T19:30');
-  await page.locator('[name=location]').fill('My custom room');await page.locator('[name=feedTime]').fill('14:15');await page.locator('[name=food]').uncheck();await page.locator('[name=food]').check();
+  await page.locator('[name=location]').fill('My custom room');await setPostTime(page,'feedTime','14:15');await page.locator('[name=food]').uncheck();await page.locator('[name=food]').check();
   await page.locator('[name=type]').selectOption(config.eventTypes.at(-1).id);
   assert.equal(await page.locator('[name=location]').inputValue(),'My custom room');assert.equal(await page.locator('[name=feedTime]').inputValue(),'14:15');assert.equal(await page.locator('[name=food]').isChecked(),true);
   await page.locator('[name=description]').fill('x'.repeat(2300));await page.locator('#save-button').click();await page.locator('#form-error:not([hidden])').waitFor();assert.match(await page.locator('#form-error').textContent(),/caption exceeds 2200/);assert.equal(downloads,0);
