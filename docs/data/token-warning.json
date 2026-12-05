@@ -1,8 +1,6 @@
 {
-  "status": "healthy",
+  "status": "unknown",
   "warning": false,
-  "configured": true,
-  "checkedAt": "2026-12-05T21:27:42.836Z",
-  "expiresAt": "2027-01-31T05:44:16.752Z",
-  "daysRemaining": 56.34483699074074
+  "configured": false,
+  "checkedAt": "2026-12-05T21:46:48.429Z"
 }

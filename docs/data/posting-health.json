@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T21:27:43.103Z",
+  "generatedAt": "2026-12-05T21:46:48.554Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -27,12 +27,12 @@
     }
   },
   "tokenWarning": {
-    "status": "healthy",
+    "status": "unknown",
     "warning": false,
-    "configured": true,
-    "checkedAt": "2026-12-05T21:27:42.836Z",
-    "expiresAt": "2027-01-31T05:44:16.752Z",
-    "daysRemaining": 56.34483699074074
+    "configured": false,
+    "checkedAt": "2026-12-05T21:46:48.429Z",
+    "expiresAt": null,
+    "daysRemaining": null
   },
   "dispatcher": {
     "lastLiveRunAt": "2026-12-05T21:27:42.712Z",
