@@ -8,6 +8,7 @@ permissions:
   issues: write
   pages: write
   id-token: write
+  actions: write
 jobs:
   task:
     uses: ./.github/workflows/run.yml
