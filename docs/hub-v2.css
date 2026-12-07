@@ -1,0 +1,153 @@
+/* Social Hub v2: Next up, content calendar, quick schedule, reuse banner,
+   caption toolkit, posting-window insights and the graph-paper canvas. */
+:root{--ch-feed:#c8102e;--ch-story:#d9480f;--ch-groupme:#1c7ed6;--ch-groupmeFollowUp:#4dabf7;--ch-linkedin:#0a66c2;--grid-line:rgb(16 40 64 / .045)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ch-feed:#ff8095;--ch-story:#ffa36b;--ch-groupme:#74c0fc;--ch-groupmeFollowUp:#a5d8ff;--ch-linkedin:#7cb6f0;--grid-line:rgb(185 207 218 / .05)}}
+:root[data-theme="dark"]{--ch-feed:#ff8095;--ch-story:#ffa36b;--ch-groupme:#74c0fc;--ch-groupmeFollowUp:#a5d8ff;--ch-linkedin:#7cb6f0;--grid-line:rgb(185 207 218 / .05)}
+
+/* Graph-paper canvas, matching the member event pages. */
+main{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px;background-attachment:local}
+
+/* Channel colour helpers. */
+.channel-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+[data-channel="feed"]{--ch:var(--ch-feed)}[data-channel="story"]{--ch:var(--ch-story)}[data-channel="groupme"]{--ch:var(--ch-groupme)}[data-channel="groupmeFollowUp"]{--ch:var(--ch-groupmeFollowUp)}[data-channel="linkedin"]{--ch:var(--ch-linkedin)}
+.channel-dot[data-channel]{background:var(--ch)}
+.channel-pill{display:inline-block;vertical-align:.2em;padding:3px 9px;border-radius:999px;font:700 11px/1.2 var(--font-body,inherit);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--ch,var(--navy))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .channel-pill{color:#071321}}
+:root[data-theme="dark"] .channel-pill{color:#071321}
+
+/* Next up: a slim strip above the campaign cards. */
+.next-up-section{margin:0 0 14px}
+.next-up{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,300px);grid-template-areas:"art main later";gap:4px 18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-left:5px solid var(--ch,var(--navy));border-radius:16px;background:var(--paper);box-shadow:0 10px 30px -24px rgb(16 40 64 / .5)}
+.next-up:not(:has(.next-up-later)){grid-template-columns:56px minmax(0,1fr);grid-template-areas:"art main"}
+.next-up.is-late{border-left-color:var(--signal,#e8a317)}
+.next-up.is-empty{display:block;border-left-color:var(--line)}
+.next-up.is-empty p{margin:4px 0 0}
+.next-up-art{grid-area:art;width:56px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--ice);display:grid;place-items:center;font:400 28px/1 var(--font-display);color:var(--ch,var(--navy))}
+.next-up-art img{width:100%;height:100%;object-fit:cover;object-position:top}
+.next-up-main{grid-area:main;min-width:0}
+.next-up-kicker{display:block;margin-bottom:3px;font:700 11px/1.2 var(--font-body,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.next-up-title{margin:3px 0 4px;font:400 22px/1.15 var(--font-display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-up-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;color:var(--ink);font-size:14px}
+.next-up-countdown{padding:2px 9px;border-radius:999px;background:var(--scarlet-tint);color:var(--scarlet);font-weight:700;font-size:12.5px}
+.next-up.is-late .next-up-countdown{background:rgb(232 163 23 / .16);color:var(--ink)}
+.next-up-open{border:0;background:none;padding:0 4px;min-height:44px;margin-block:-10px;color:var(--scarlet);font-weight:700;cursor:pointer}
+.next-up-later{grid-area:later;list-style:none;margin:0;padding:0 0 0 16px;border-left:1px dashed var(--line);display:grid;gap:6px}
+.next-up-later li{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--ink);min-width:0}
+.next-up-later li>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-up-later small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:899px){.next-up,.next-up:not(:has(.next-up-later)){grid-template-columns:56px minmax(0,1fr);grid-template-areas:"art main" "later later";align-items:start}.next-up-title{white-space:normal}.next-up-later{padding:10px 0 0;border-left:0;border-top:1px dashed var(--line);margin-top:6px}.next-up-open{min-height:44px}}
+
+/* Stats now sit above the campaign cards: keep them compact. */
+
+/* Content calendar */
+.content-calendar{margin-top:8px}
+.cal-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:10px}
+.cal-toolbar h2{margin:0;font:400 28px/1.1 var(--font-display);color:var(--ink)}
+.cal-toolbar h2:focus{outline:none}
+.cal-toolbar .field-help{margin:0}
+.cal-nav{margin-left:auto;display:flex;gap:6px}
+.cal-nav button{min-height:40px;min-width:44px;border-radius:10px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.cal-legend>span{display:inline-flex;align-items:center;gap:6px}
+.cal-weekdays,.cal-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-weekdays li{padding:0 8px 6px;font:700 11px/1 var(--font-body,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cal-grid{gap:6px}
+.cal-cell{min-height:118px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);display:flex;flex-direction:column;gap:6px;min-width:0}
+.cal-cell.is-blank{background:transparent;border-style:dashed;opacity:.5}
+.cal-cell.is-past{background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.cal-cell.is-today{border-color:var(--scarlet);box-shadow:inset 0 0 0 1px var(--scarlet)}
+.cal-cell.is-crowded{background:linear-gradient(180deg,rgb(232 163 23 / .09),transparent 60%),var(--paper)}
+.cal-day{font:700 14px/1 var(--font-body,inherit);color:var(--ink);display:flex;gap:6px;align-items:baseline}
+.cal-cell.is-today .cal-day{color:var(--scarlet)}
+.cal-weekday{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cal-crowded{align-self:flex-start;padding:2px 7px;border-radius:999px;background:rgb(232 163 23 / .18);color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.03em}
+.cal-items{list-style:none;margin:0;padding:0;display:grid;gap:4px;min-width:0}
+.cal-chip,.cal-event{display:block;width:100%;min-width:0;text-align:left;border:0;border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.25;cursor:pointer;color:var(--ink)}
+.cal-chip{background:color-mix(in srgb,var(--ch) 13%,var(--paper));border-left:3px solid var(--ch)}
+.cal-chip:hover,.cal-event:hover{filter:brightness(.97)}
+.cal-chip[data-state="posted"]{opacity:.72}
+.cal-chip[data-state="failed"]{background:color-mix(in srgb,var(--scarlet) 16%,var(--paper));border-left-color:var(--scarlet)}
+.cal-chip[data-state="late"]{box-shadow:inset 0 0 0 1px rgb(232 163 23 / .7)}
+.cal-chip[data-state="skipped"],.cal-chip[data-state="missed"]{opacity:.5;text-decoration:line-through}
+.cal-chip-channel{display:block;font-weight:700;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ch)}
+.cal-chip-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.cal-chip small,.cal-event small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-event{background:var(--navy-deep,#102840);color:#fff;font-weight:700}
+.cal-event small{color:rgb(255 255 255 / .75)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cal-event{background:var(--ice);color:var(--ink)}:root:not([data-theme="light"]) .cal-event small{color:var(--muted)}}
+:root[data-theme="dark"] .cal-event{background:var(--ice);color:var(--ink)}:root[data-theme="dark"] .cal-event small{color:var(--muted)}
+/* Phones: an agenda list of days that have something on them. */
+@media(max-width:699px){
+  .cal-weekdays{display:none}
+  .cal-grid{grid-template-columns:1fr;gap:8px}
+  .cal-cell.is-blank,.cal-cell.is-quiet{display:none}
+  .cal-cell{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .cal-day{flex-direction:column;align-items:center;width:44px;font-size:22px;font-family:var(--font-display);font-weight:400}
+  .cal-weekday{display:block;font-family:var(--font-body,inherit)}
+  .cal-items{flex:1}
+  .cal-cell .cal-crowded{order:3;margin-left:52px}
+  .cal-chip,.cal-event{font-size:13.5px;padding:8px 10px}
+  .cal-nav{margin-left:0}
+}
+
+/* Quick schedule presets */
+.schedule-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 16px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--ice)}
+.schedule-presets-label{font:700 12px/1 var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.preset-chips{display:flex;flex-wrap:wrap;gap:6px}
+.preset-chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer}
+.preset-chip[aria-pressed="true"]{background:var(--navy-deep,#102840);border-color:var(--navy-deep,#102840);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .preset-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#071321}}
+:root[data-theme="dark"] .preset-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#071321}
+.schedule-presets-help,.window-tip{flex-basis:100%;margin:0}
+.window-tip{color:var(--ink);font-weight:600}
+.window-tip::before{content:"★ ";color:var(--scarlet)}
+
+/* Reuse last time's setup */
+.reuse-banner{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;margin:-4px 0 16px;padding:12px 14px;border-radius:14px;background:var(--ice);border:1px solid var(--line);border-left:4px solid var(--navy)}
+.reuse-banner p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.reuse-icon{font-size:20px;line-height:1.2;color:var(--navy)}
+.reuse-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.reuse-actions button{min-height:38px}
+
+/* Caption toolkit */
+.caption-kit{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.hashtags-field small{font-weight:400;color:var(--muted);margin-left:6px}
+.caption-chip{min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.caption-chip:hover{border-color:var(--navy)}
+.caption-meter{height:6px;margin:10px 0 4px;border-radius:999px;background:var(--ice);overflow:hidden}
+.caption-meter span{display:block;height:100%;border-radius:inherit;background:var(--navy);transition:width .2s}
+.caption-meter[data-level="near"] span{background:var(--signal,#e8a317)}
+.caption-meter[data-level="over"] span{background:var(--scarlet)}
+
+/* Posting-window insights (Archive) */
+.window-insights{margin:18px 0 24px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.window-insights h2{margin:0 0 6px;font:400 24px/1.2 var(--font-display);color:var(--ink)}
+.window-insights-lede{margin:0 0 14px;color:var(--ink)}
+.window-bars{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.window-bars li{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:12px;align-items:center}
+.window-bar-label{font-weight:700;color:var(--ink)}
+.window-bar-label small,.window-bar-value small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.window-bar-track{height:12px;border-radius:999px;background:var(--ice);overflow:hidden}
+.window-bar-track span{display:block;height:100%;border-radius:inherit;background:var(--navy)}
+.window-bars li.is-best .window-bar-track span{background:var(--scarlet)}
+.window-bar-value{font-size:13px;color:var(--ink)}
+@media(max-width:699px){.window-bars li{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){.caption-meter span{transition:none}}
+.window-bars li.is-thin .window-bar-track span{opacity:.45}
+
+/* Four destinations in the phone tab bar now that Calendar has joined. */
+@media(max-width:699px){#sidebar nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Desktop: Next up shares one band with the sync status, keeping the cards above the fold. */
+@media(min-width:900px){
+  .dashboard-band{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;margin:0 0 16px}
+  .dashboard-band .next-up-section{margin:0}
+  .dashboard-band .campaign-sync{flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;gap:8px;margin:0}
+  .dashboard-band .campaign-sync p{line-height:1.4}
+  .dashboard-band{margin-bottom:8px}
+  .next-up{padding:9px 16px;gap:2px 16px}
+  .next-up-title{font-size:20px;margin:0 0 3px}
+  .next-up-title .next-up-kicker{display:inline;margin-right:8px;vertical-align:.25em}
+  .next-up-later{gap:4px}
+  .next-up-later small{display:inline;margin:0 0 0 6px}
+  .next-up-later small::before{content:"· "}
+}

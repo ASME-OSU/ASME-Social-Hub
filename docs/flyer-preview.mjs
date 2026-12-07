@@ -1,5 +1,5 @@
 import {createInstagramPost} from './instagram-preview.mjs';
-import {captionFor} from './caption.mjs';
+import {captionFor,parseHashtags} from './caption.mjs';
 import {feedImageIssue,measureImage} from './image-policy.mjs';
 import {flyerHtml,fitFlyerDocument} from './flyer-render.mjs';
 import {fromLocal} from './time.mjs';
@@ -92,7 +92,7 @@ export function createFlyerPreview({form,getConfig,getExisting,getUpload,getStor
       if(missingDate)source=source.replace(/{{(date|day|month|shortDate|time)}}/g,(_,key)=>({date:'Choose a date',day:'—',month:'DATE',shortDate:'Choose a date',time:'Choose a time'}[key]));
       const advertising={};for(const key of ['foodDetails','benefit','speaker','audience','cost','rsvpUrl','preparation','accessibilityContact'])if(f[key].value.trim())advertising[key]=f[key].value.trim();
       if(f.rsvpDeadline.value)advertising.rsvpDeadline=fromLocal(f.rsvpDeadline.value,config.timezone);
-      const campaign={title:f.title.value.trim()||'Your event title',description:f.description.value.trim(),start,type:f.type.value,location:f.location.value.trim()||'Building and room',food:f.food.checked,advertising,storyDesign:getStoryDesign(),flyerUrl:imageURL(getExisting()?.flyerUrl)};
+      const campaign={title:f.title.value.trim()||'Your event title',description:f.description.value.trim(),hashtags:parseHashtags(f.hashtags?.value),start,type:f.type.value,location:f.location.value.trim()||'Building and room',food:f.food.checked,advertising,storyDesign:getStoryDesign(),flyerUrl:imageURL(getExisting()?.flyerUrl)};
       let postCaption='',captionError='';
       try{postCaption=missingDate?'Choose the event date to preview the publishing caption.':captionFor(campaign,config);}catch(error){captionError=error.message;}
       const feedInfo=getFeedInfo(),count=channel==='feed'&&!f.feedImage.value.trim()?Math.max(1,feedInfo.count):1,index=count>1?feedInfo.index:0;

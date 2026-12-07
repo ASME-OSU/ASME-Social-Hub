@@ -32,12 +32,32 @@ export function advertisingLines(c, config) {
     ...[['audience','Audience'],['cost','Cost'],['preparation','Bring / dress'],['speaker','Speaker'],['benefit','Why attend'],['accessibilityContact','Accessibility contact']].map(([key,label]) => filled(key) ? `${label}: ${filled(key)}` : '')
   ].filter(Boolean);
 }
+// Campaign-level hashtags are added to the chapter's own; they appear only in captions, never on flyers.
+export const MAX_CAMPAIGN_HASHTAGS = 10;
+export function parseHashtags(text) {
+  return [...new Set(String(text||'').split(/[\s,]+/).map(tag => tag.replace(/^#+/, '')).filter(Boolean))];
+}
+export function validateHashtags(tags) {
+  if (tags === undefined) return;
+  assert(Array.isArray(tags), 'Hashtags must be a list');
+  assert(tags.length <= MAX_CAMPAIGN_HASHTAGS, `Use at most ${MAX_CAMPAIGN_HASHTAGS} extra hashtags`);
+  for (const tag of tags) assert(typeof tag === 'string' && /^[\p{L}\p{N}_]{1,40}$/u.test(tag), `Hashtag "${tag}" can use only letters, numbers and underscores`);
+}
+// Chapter tags first; a campaign tag that repeats one (any letter case) is dropped.
+export function captionHashtags(chapter = [], campaign = []) {
+  const seen = new Set(), out = [];
+  for (const raw of [...(chapter||[]), ...(Array.isArray(campaign) ? campaign : [])]) {
+    const tag = String(raw).replace(/^#/, '');
+    if (tag && !seen.has(tag.toLowerCase())) { seen.add(tag.toLowerCase()); out.push(`#${tag}`); }
+  }
+  return out.join(' ');
+}
 export function captionFor(c, config, {validateLength=true}={}) {
   const type = config.eventTypes?.find(t=>t.id===c.type);
   const lines = advertisingLines(c,config);
   const food = c.food === true ? lines.shift() : '';
   const template = type?.captionTemplate || config.captionTemplate || '{title}\n{description}\n{when}\n{location}\n{food}\n{hashtags}';
-  const values = { title:c.title, description:c.description || '', when:new Intl.DateTimeFormat('en-US',{timeZone:config.timezone,dateStyle:'full',timeStyle:'short'}).format(new Date(c.start)), location:typeof c.location==='string'?c.location:c.location?.name || '', food, advertising:lines.join('\n'), hashtags:(config.hashtags||[]).map(tag=>tag.startsWith('#')?tag:`#${tag}`).join(' '), chapterName:config.chapterName };
+  const values = { title:c.title, description:c.description || '', when:new Intl.DateTimeFormat('en-US',{timeZone:config.timezone,dateStyle:'full',timeStyle:'short'}).format(new Date(c.start)), location:typeof c.location==='string'?c.location:c.location?.name || '', food, advertising:lines.join('\n'), hashtags:captionHashtags(config.hashtags,c.hashtags), chapterName:config.chapterName };
   const extras = [...(!template.includes('{food}') && c.advertising?.foodDetails?.trim() && food ? [food] : []), ...(!template.includes('{advertising}') ? lines : [])].join('\n');
   let extended = template;
   values.extraAdvertising = extras;
