@@ -1,5 +1,5 @@
 import {GROUPME_FORMATS} from '../docs/groupme-message.mjs';
-import {validateAdvertising} from '../docs/caption.mjs';
+import {validateAdvertising,validateHashtags} from '../docs/caption.mjs';
 export {validateAdvertising,advertisingLines,captionFor} from '../docs/caption.mjs';
 import {validateFlyerSources} from '../docs/carousel.mjs';
 import {validateStoryDesign} from '../docs/story-design.mjs';
@@ -34,6 +34,7 @@ export function validateCampaign(c) {
   assert(typeof c.food === 'boolean', 'Food must be a boolean');
   if (c.template !== undefined) assert(['blueprint','editorial','refined-blueprint','editorial-poster','assembly-card'].includes(c.template), 'Invalid campaign template');
   validateAdvertising(c.advertising);
+  validateHashtags(c.hashtags);
   validateStoryDesign(c.storyDesign);
   for (const ch of ['feed','story','linkedin']) if (c.campaign?.[ch]) assert(cadenceValid(c.campaign[ch]), `Invalid ${ch} cadence`);
   if(c.campaign?.linkedin?.caption!==undefined) assert(typeof c.campaign.linkedin.caption==='string'&&c.campaign.linkedin.caption.length<=3000,'LinkedIn caption must be at most 3000 characters');

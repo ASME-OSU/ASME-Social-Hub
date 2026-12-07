@@ -20,6 +20,7 @@ import {checkCampaignControls} from './check-campaign-controls.mjs';
 import {checkEditorLayout} from './check-editor-layout.mjs';
 import {checkStoryDesigns} from './check-story-designs.mjs';
 import {checkThemes} from './check-themes.mjs';
+import {checkHubV2} from './check-hub-v2.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {readFile,mkdir,mkdtemp,cp,writeFile,rm,stat} from 'node:fs/promises';
@@ -66,6 +67,7 @@ try {
  await runCheck('EditorLayout',checkEditorLayout);
  await runCheck('StoryDesigns',checkStoryDesigns);
  await runCheck('StoryEmptyMedia',checkStoryEmptyMedia);
+ await runCheck('HubV2',checkHubV2);
  if(!reachedCheck)throw Error('Unknown BROWSER_CHECK_START_AT check name');
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1440,height:1080},timezoneId:'America/Los_Angeles'});
  await page.clock.install({time:new Date('2026-10-15T16:00:00Z')});

@@ -44,7 +44,7 @@ export async function checkDashboardDesign(browser,base){
    if(!baseline){
     await assertTouchTargets(page);
     if(width<700)assert.equal(await page.locator('#view-dashboard #new-campaign').evaluate(element=>getComputedStyle(element).position),'static','Mobile New campaign stays in flow and cannot cover calendar actions');
-    if(width===1440){const first=await page.locator('#campaign-list .campaign-card').first().boundingBox();assert.ok(first.y+100<=height,'First campaign is visible within the desktop viewport');}
+    if(width===1440){const first=await page.locator('#campaign-list .campaign-card').first().boundingBox();assert.ok(first.y+100<=height,`First campaign is visible within the desktop viewport (${Math.round(first.y)}px of ${height}, ${theme} ${health})`);}
     const numberSize=await page.locator('#stats .stat strong').first().evaluate(element=>parseFloat(getComputedStyle(element).fontSize));assert.ok(numberSize>=24&&numberSize<=32,`Compact dashboard numbers use 24–32px (${numberSize})`);
    }
    const tag=`${width}-${height}-${theme}-${health}`;
