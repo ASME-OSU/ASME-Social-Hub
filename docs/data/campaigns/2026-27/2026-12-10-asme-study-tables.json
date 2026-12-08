@@ -115,6 +115,16 @@
           "likes": 3,
           "saved": 0
         }
+      },
+      {
+        "channel": "story",
+        "day": 0,
+        "mediaId": "18001054944098676",
+        "recordedAt": "2026-12-08T03:37:35.902Z",
+        "metrics": {
+          "reach": 170,
+          "replies": 0
+        }
       }
     ]
   },

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T17:00:32.842Z",
+  "generatedAt": "2026-12-08T03:37:37.099Z",
   "campaigns": [
     {
       "id": "2026-12-10-asme-study-tables",
@@ -117,6 +117,16 @@
               "reach": 116,
               "likes": 3,
               "saved": 0
+            }
+          },
+          {
+            "channel": "story",
+            "day": 0,
+            "mediaId": "18001054944098676",
+            "recordedAt": "2026-12-08T03:37:35.902Z",
+            "metrics": {
+              "reach": 170,
+              "replies": 0
             }
           }
         ]
