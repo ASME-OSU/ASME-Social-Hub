@@ -73,7 +73,7 @@
   "status": {
     "feed": "done",
     "story": "done",
-    "groupme": "pending"
+    "groupme": "done"
   },
   "results": {
     "feed": {
@@ -105,7 +105,9 @@
       "botSentAt": "2026-12-04T01:23:06.600Z",
       "followUp": {
         "botText": "Coming up soon: ASME Study Tables\nThursday, December 10, 2026 at 5:30 PM EST\nScott Laboratory E141\nStudy tables for upcoming finals! See flyer for more details.\nEvent details: https://asme-osu.github.io/ASME-Social-Hub/events/2026-27/2026-12-10-asme-study-tables/",
-        "botAttemptedAt": "2026-12-09T17:00:15.541Z"
+        "botAttemptedAt": "2026-12-09T17:00:15.541Z",
+        "botSentAt": "2026-12-09T17:00:15.541Z",
+        "status": "done"
       }
     },
     "insights": [
@@ -147,6 +149,11 @@
       "at": "2026-12-07T17:00:21.473Z",
       "channel": "story",
       "message": "Published"
+    },
+    {
+      "at": "2026-12-09T17:00:15.541Z",
+      "channel": "groupme",
+      "message": "Bot follow-up sent"
     }
   ],
   "flyerUrl": "https://raw.githubusercontent.com/ASME-OSU/ASME-Social-Hub/main/assets/uploads/2026-12-10-asme-study-tables-1793068368434-1.png"
