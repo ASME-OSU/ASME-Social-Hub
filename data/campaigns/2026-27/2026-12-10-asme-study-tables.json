@@ -102,7 +102,11 @@
     "groupme": {
       "botText": "ASME Study Tables\nThursday, December 10, 2026 at 5:30 PM EST\nScott Laboratory E141\nStudy tables for upcoming finals! See flyer for more details.\nEvent details: https://asme-osu.github.io/ASME-Social-Hub/events/2026-27/2026-12-10-asme-study-tables/",
       "botAttemptedAt": "2026-12-04T01:23:06.600Z",
-      "botSentAt": "2026-12-04T01:23:06.600Z"
+      "botSentAt": "2026-12-04T01:23:06.600Z",
+      "followUp": {
+        "botText": "Coming up soon: ASME Study Tables\nThursday, December 10, 2026 at 5:30 PM EST\nScott Laboratory E141\nStudy tables for upcoming finals! See flyer for more details.\nEvent details: https://asme-osu.github.io/ASME-Social-Hub/events/2026-27/2026-12-10-asme-study-tables/",
+        "botAttemptedAt": "2026-12-09T17:00:15.541Z"
+      }
     },
     "insights": [
       {
