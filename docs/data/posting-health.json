@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T23:00:28.745Z",
+  "generatedAt": "2026-12-10T23:30:57.686Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2026-12-10T23:00:28.536Z",
+    "checkedAt": "2026-12-10T23:30:57.474Z",
     "expiresAt": "2027-01-31T05:44:16.752Z",
-    "daysRemaining": 51.28041916666667
+    "daysRemaining": 51.25925090277778
   },
   "dispatcher": {
     "lastLiveRunAt": "2026-12-10T23:00:27.620Z",
@@ -41,28 +41,8 @@
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-    "generatedAt": "2026-12-09T21:40:26.205Z",
+    "generatedAt": "2026-12-10T23:30:57.057Z",
     "candidates": [
-      {
-        "id": "34m9rksc9kq64c7v1fp02jsrnv@google.com::2026-12-09T00:00:00.000Z",
-        "title": "Last day of regularly scheduled semester and second-session classes",
-        "start": "2026-12-09T00:00:00.000Z",
-        "end": "2026-12-10T00:00:00.000Z",
-        "allDay": true,
-        "uid": "34m9rksc9kq64c7v1fp02jsrnv@google.com::2026-12-09T00:00:00.000Z",
-        "source": {
-          "uid": "34m9rksc9kq64c7v1fp02jsrnv@google.com::2026-12-09T00:00:00.000Z",
-          "calendarUid": "34m9rksc9kq64c7v1fp02jsrnv@google.com"
-        },
-        "dueAt": {
-          "feed": "2026-12-01T17:00:00.000Z",
-          "story": "2026-12-05T17:00:00.000Z"
-        },
-        "scheduleInvalid": {
-          "feed": false,
-          "story": false
-        }
-      },
       {
         "id": "52hdmisc6qjpuclsurg5fkbd6c@google.com::2026-12-11T00:00:00.000Z",
         "title": "Final exams for semester and second-session classes",
