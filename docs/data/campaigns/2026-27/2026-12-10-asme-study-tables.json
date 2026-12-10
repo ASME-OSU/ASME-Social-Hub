@@ -131,6 +131,17 @@
           "reach": 170,
           "replies": 0
         }
+      },
+      {
+        "channel": "feed",
+        "day": 7,
+        "mediaId": "18113590318934454",
+        "recordedAt": "2026-12-10T23:00:27.673Z",
+        "metrics": {
+          "reach": 135,
+          "likes": 3,
+          "saved": 0
+        }
       }
     ]
   },
