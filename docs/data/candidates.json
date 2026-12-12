@@ -1,22 +1,6 @@
 {
-  "generatedAt": "2026-12-11T23:54:40.480Z",
+  "generatedAt": "2026-12-12T22:42:40.641Z",
   "events": [
-    {
-      "id": "52hdmisc6qjpuclsurg5fkbd6c@google.com::2026-12-11T00:00:00.000Z",
-      "title": "Final exams for semester and second-session classes",
-      "start": "2026-12-11T00:00:00.000Z",
-      "end": "2026-12-12T00:00:00.000Z",
-      "allDay": true,
-      "location": "",
-      "description": "",
-      "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-07-09T23:07:03.000Z",
-      "source": {
-        "kind": "ical",
-        "uid": "52hdmisc6qjpuclsurg5fkbd6c@google.com::2026-12-11T00:00:00.000Z",
-        "calendarUid": "52hdmisc6qjpuclsurg5fkbd6c@google.com"
-      }
-    },
     {
       "id": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
       "title": "Final exams for semester and second-session classes",
