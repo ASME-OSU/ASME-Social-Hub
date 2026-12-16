@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T23:42:24.167Z",
+  "generatedAt": "2026-12-16T02:38:04.805Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2026-12-15T23:42:23.946Z",
+    "checkedAt": "2026-12-16T02:38:04.478Z",
     "expiresAt": "2027-01-31T05:44:16.752Z",
-    "daysRemaining": 46.251305625
+    "daysRemaining": 46.12930872685185
   },
   "dispatcher": {
     "lastLiveRunAt": "2026-12-15T23:42:23.853Z",
@@ -41,7 +41,7 @@
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-    "generatedAt": "2026-12-15T02:40:08.318Z",
+    "generatedAt": "2026-12-16T02:38:03.947Z",
     "candidates": [
       {
         "id": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
