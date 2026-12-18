@@ -1,22 +1,6 @@
 {
-  "generatedAt": "2026-12-17T13:44:23.441Z",
+  "generatedAt": "2026-12-18T13:20:16.611Z",
   "events": [
-    {
-      "id": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
-      "title": "Final exams for semester and second-session classes",
-      "start": "2026-12-14T00:00:00.000Z",
-      "end": "2026-12-18T00:00:00.000Z",
-      "allDay": true,
-      "location": "",
-      "description": "",
-      "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-07-09T23:07:33.000Z",
-      "source": {
-        "kind": "ical",
-        "uid": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
-        "calendarUid": "15q2fhdjkltnmh94tu26h6i4te@google.com"
-      }
-    },
     {
       "id": "5v98qp1tmubev9pu2f4i6hcter@google.com::2026-12-20T00:00:00.000Z",
       "title": "Autumn Commencement",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T09:48:11.911Z",
+  "generatedAt": "2026-12-18T13:20:17.315Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2026-12-18T09:48:11.699Z",
+    "checkedAt": "2026-12-18T13:20:17.116Z",
     "expiresAt": "2027-02-14T03:41:55.439Z",
-    "daysRemaining": 57.74564513888889
+    "daysRemaining": 57.598360219907406
   },
   "dispatcher": {
     "lastLiveRunAt": "2026-12-18T09:48:11.555Z",
@@ -41,28 +41,8 @@
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-    "generatedAt": "2026-12-17T13:44:23.441Z",
+    "generatedAt": "2026-12-18T13:20:16.611Z",
     "candidates": [
-      {
-        "id": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
-        "title": "Final exams for semester and second-session classes",
-        "start": "2026-12-14T00:00:00.000Z",
-        "end": "2026-12-18T00:00:00.000Z",
-        "allDay": true,
-        "uid": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
-        "source": {
-          "uid": "15q2fhdjkltnmh94tu26h6i4te@google.com::2026-12-14T00:00:00.000Z",
-          "calendarUid": "15q2fhdjkltnmh94tu26h6i4te@google.com"
-        },
-        "dueAt": {
-          "feed": "2026-12-06T17:00:00.000Z",
-          "story": "2026-12-10T17:00:00.000Z"
-        },
-        "scheduleInvalid": {
-          "feed": false,
-          "story": false
-        }
-      },
       {
         "id": "5v98qp1tmubev9pu2f4i6hcter@google.com::2026-12-20T00:00:00.000Z",
         "title": "Autumn Commencement",
