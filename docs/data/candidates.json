@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:19:22.234Z",
+  "generatedAt": "2026-12-24T14:20:01.223Z",
   "events": [
     {
       "id": "69n260ucpg7egi1r48mgcppb38@google.com::2026-12-24T00:00:00.000Z",
@@ -122,7 +122,7 @@
       "location": "Scott Laboratory E141",
       "description": "Ice Skating",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:21:47.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-01-20T22:30:00.000Z",
@@ -152,9 +152,9 @@
       "end": "2027-02-03T23:30:00.000Z",
       "allDay": false,
       "location": "Scott Laboratory E141",
-      "description": "Ice Skating",
+      "description": "",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:21:47.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-02-03T22:30:00.000Z",
@@ -184,9 +184,9 @@
       "end": "2027-02-17T23:30:00.000Z",
       "allDay": false,
       "location": "Scott Laboratory E141",
-      "description": "Ice Skating",
+      "description": "",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:21:47.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-02-17T22:30:00.000Z",
@@ -248,9 +248,9 @@
       "end": "2027-03-03T23:30:00.000Z",
       "allDay": false,
       "location": "Scott Laboratory E141",
-      "description": "Ice Skating",
+      "description": "",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:21:47.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-03-03T22:30:00.000Z",
@@ -314,7 +314,7 @@
       "location": "Scott Laboratory E141",
       "description": "",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:21:47.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-03-31T21:30:00.000Z",
@@ -328,9 +328,9 @@
       "end": "2027-04-15T00:00:00.000Z",
       "allDay": false,
       "location": "Scott Laboratory E141",
-      "description": "Ice Skating",
+      "description": "",
       "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-11-23T20:23:39.000Z",
+      "updated": "2026-12-23T21:47:01.000Z",
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-04-14T21:30:00.000Z",
