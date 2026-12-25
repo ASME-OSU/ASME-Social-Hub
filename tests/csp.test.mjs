@@ -10,7 +10,7 @@ const policyOf=html=>html.match(/<meta http-equiv="Content-Security-Policy" cont
 const config=JSON.parse(await readFile(new URL('../config/chapter.json',import.meta.url),'utf8'));
 
 test('every static page carries the shared policy',async()=>{
-  assert.equal(policyOf(await read('index.html')),contentSecurityPolicy({scriptHashes:[INDEX_INLINE_SCRIPT_HASH]}));
+  assert.equal(policyOf(await read('index.html')),contentSecurityPolicy({scriptHashes:[INDEX_INLINE_SCRIPT_HASH],signIn:true}));
   for(const name of ['event.html','privacy.html']) assert.equal(policyOf(await read(name)),contentSecurityPolicy(),name);
   assert.equal(policyOf(await read('404.html')),contentSecurityPolicy({origins:['https://asme-osu.github.io']}));
 });

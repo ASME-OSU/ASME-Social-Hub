@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {setPostTime} from './post-window-helpers.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -22,8 +23,12 @@ export async function checkHubAuditFixes(browser,base){
   await page.route('https://api.github.com/**',route=>{
    assert.equal(route.request().method(),'GET','Audit workflow checks must never write to GitHub');
    const path=route.request().url();
-   const data=path.includes('/contents/config/chapter.json')?config:path.includes('/contents/data/archive-index.json')?{campaigns:records}:records.find(c=>path.includes(`/campaigns/${c.year}/${c.id}.json`));
-   return data?route.fulfill({json:{sha:'fixture-sha',content:Buffer.from(JSON.stringify(data)).toString('base64')}}):route.fulfill({status:404,json:{message:'Fixture only'}});
+   // The connected hub lists each year folder, then reads the records whose version changed.
+   const version=data=>createHash('sha1').update(JSON.stringify(data)).digest('hex');
+   const listing=path.match(/\/contents\/data\/campaigns(?:\/(\d{4}-\d{2}))?(?:\?|$)/);
+   if(listing)return route.fulfill({json:listing[1]?records.filter(c=>c.year===listing[1]).map(c=>({type:'file',name:c.id+'.json',path:`data/campaigns/${c.year}/${c.id}.json`,sha:version(c)})):[...new Set(records.map(c=>c.year))].map(year=>({type:'dir',name:year,path:'data/campaigns/'+year}))});
+   const data=path.includes('/contents/config/chapter.json')?config:records.find(c=>path.includes(`/campaigns/${c.year}/${c.id}.json`));
+   return data?route.fulfill({json:{sha:version(data),content:Buffer.from(JSON.stringify(data)).toString('base64')}}):route.fulfill({status:404,json:{message:'Fixture only'}});
   });
   await page.goto(base);await page.locator('#new-campaign:not([disabled])').waitFor();
   assert.equal(await page.locator('#campaign-list [data-detail="audit-old"]').count(),0,'Past campaigns leave home cards');
@@ -51,13 +56,13 @@ export async function checkHubAuditFixes(browser,base){
   await page.keyboard.press('Escape');await page.locator('#editor-discard-dialog').waitFor({state:'visible'});for(const theme of ['light','dark']){await page.emulateMedia({colorScheme:theme});await checkContrast(page,['#editor-discard-title','#editor-discard-description','[data-keep-editing]','[data-discard-edits]']);}await page.locator('[data-keep-editing]').click();assert.equal(await page.locator('[name=title]').inputValue(),'Officer custom title');
   // Automatic refresh must not replace a dirty editor or the data underneath it.
   const priorReads=archiveReads;records=[old,{...upcoming,title:'Fresh published fixture',status:{...upcoming.status,feed:'done'},results:{...upcoming.results,feed:{mediaId:'fixture',postedAt:'2026-11-01T16:01:00Z'}}}];await page.clock.fastForward(60000);assert.equal(archiveReads,priorReads);assert.equal(await page.locator('[name=title]').inputValue(),'Officer custom title');
-  await page.locator('[data-close=editor]').first().click();await page.locator('[data-discard-edits]').click();await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-list').textContent.includes('Fresh published fixture'));assert.match(await page.locator('#campaign-sync-status').textContent(),/Campaigns synced/);
+  await page.locator('[data-close=editor]').first().click();await page.locator('[data-discard-edits]').click();await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-list').textContent.includes('Fresh published fixture'));assert.match(await page.locator('#campaign-sync-status').textContent(),/^Synced \d/);
   // Connected refresh reads campaign receipts directly, even if its index remains behind.
-  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-token-not-real');await page.locator('#settings-form button.primary').click();await page.waitForFunction(()=>document.querySelector('#header-connection-text').textContent!=='Not connected');await page.locator('[data-view=dashboard]').click();
-  records=[{...old,cancelled:true},...records.slice(1)];await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-attention').hidden);assert.match(await page.locator('#campaign-sync-status').textContent(),/Campaigns synced/);
+  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-token-not-real');await page.locator('#connect-token').click();await page.waitForFunction(()=>document.querySelector('#header-connection-text').textContent!=='Not connected');await page.locator('[data-view=dashboard]').click();
+  records=[{...old,cancelled:true},...records.slice(1)];await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-attention').hidden);assert.match(await page.locator('#campaign-sync-status').textContent(),/^Synced \d/);
   // Oversize copy remains valid as an explicit draft with Instagram disabled.
   await page.locator('[data-view=settings]').click();await page.locator('#clear-token').click();await page.locator('[data-view=dashboard]').click();await page.locator('#new-campaign').click();await page.locator('[name=title]').fill('Text-only draft');await page.locator('[name=start]').fill('2026-12-15T18:30');await page.locator('[name=end]').fill('2026-12-15T19:30');await page.locator('[name=location]').fill('Fixture room');await page.locator('[name=description]').fill('x'.repeat(2300));await page.locator('[name=feedEnabled]').uncheck();await page.locator('[name=storyEnabled]').uncheck();await page.locator('[name=groupmeAnnounce]').uncheck();const downloaded=page.waitForEvent('download');await page.locator('#save-button').click();await downloaded;assert.equal(downloads,1);
-  archiveFail=true;await page.reload();await page.waitForFunction(()=>document.querySelector('#campaign-sync-status').textContent.includes('could not be loaded'));assert.doesNotMatch(await page.locator('#campaign-sync-status').textContent(),/synced/);archiveFail=false;await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-sync-status').textContent.includes('Campaigns synced'));
+  archiveFail=true;await page.reload();await page.waitForFunction(()=>document.querySelector('#campaign-sync-status').textContent.includes('could not be loaded'));assert.doesNotMatch(await page.locator('#campaign-sync-status').textContent(),/synced/i);archiveFail=false;await page.locator('#refresh-campaigns').click();await page.waitForFunction(()=>document.querySelector('#campaign-sync-status').textContent.startsWith('Synced '));
 
  }finally{await context.close();}
  console.log('Audit workflow checks passed: caption validation, defaults, dirty editor, attention queue, fresh receipts, and light/dark contrast.');

@@ -112,8 +112,9 @@ test('render requests coalesce separately while publishers keep their durable qu
   const render=await readFile(new URL('../.github/workflows/render.yml',import.meta.url),'utf8');
   assert.match(render,/concurrency:\n  group: dashboard-render-requests\n  cancel-in-progress: false\npermissions:/);
   assert.match(runner,/group: campaign-repository\n  cancel-in-progress: false\n  queue: max/);
-  const condition=name=>runner.match(new RegExp(`- name: ${name}\\n        if: (.+)`))[1];
-  const evaluate=(name,task,dry_run=false)=>vm.runInNewContext(condition(name),{inputs:{task,dry_run},always:()=>true});
+  const condition=name=>runner.match(new RegExp(`- name: ${name}\\n(?:        id: \\w+\\n)?        if: (.+)`))[1];
+  const steps={dispatch:{outcome:'success'},catchup:{outcome:'skipped'}};
+  const evaluate=(name,task,dry_run=false)=>vm.runInNewContext(condition(name),{inputs:{task,dry_run},steps,success:()=>true,always:()=>true});
   assert.equal(evaluate('Render and persist latest dashboard','render'),true);
   assert.equal(evaluate('Render and persist latest dashboard','render',true),false);
   for(const task of ['dispatch','insights','calendar','keepalive','refresh'])assert.equal(evaluate('Render and persist latest dashboard',task),false);

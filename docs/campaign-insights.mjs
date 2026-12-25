@@ -1,7 +1,10 @@
+// A story reading taken minutes after posting says nothing about its reach.
+export const STORY_SETTLE_MS=60*60*1000;
 // Snapshots are cumulative observations, never add them together across days.
 export function latestInsightsSnapshot(campaign,channel='feed'){
  const mediaId=campaign.results?.[channel]?.mediaId;
- const snapshots=(campaign.results?.insights||[]).filter(s=>s.channel===channel&&(!mediaId||!s.mediaId||String(s.mediaId)===String(mediaId)));
+ const posted=Date.parse(campaign.results?.[channel]?.postedAt),tooEarly=s=>channel==='story'&&Date.parse(s.recordedAt||s.at)-posted<STORY_SETTLE_MS;
+ const snapshots=(campaign.results?.insights||[]).filter(s=>s.channel===channel&&(!mediaId||!s.mediaId||String(s.mediaId)===String(mediaId))&&!tooEarly(s));
  const at=s=>Number.isFinite(Date.parse(s.recordedAt||s.at))?Date.parse(s.recordedAt||s.at):0;
  return snapshots.sort((a,b)=>at(b)-at(a)||Number(b.day||0)-Number(a.day||0))[0]||null;
 }

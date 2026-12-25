@@ -21,7 +21,7 @@ export async function checkGroupMeSchedule(browser,base){
    if(saved&&url.includes('/'+saved.id+'.json'))return r.fulfill({json:{sha:'fixture',content:Buffer.from(JSON.stringify(saved)).toString('base64')}});
    return r.fulfill({status:404,json:{message:'Fixture'}});
   });
-  await page.goto(base);await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-groupme-schedule');await page.locator('#settings-form button.primary').click();await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
+  await page.goto(base);await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-groupme-schedule');await page.locator('#connect-token').click();await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
   await page.locator('[data-view=dashboard]').click();await page.locator('#new-campaign').click();
   assert.equal(await page.locator('#campaign-schedule [name=groupmeAnnounce]').count(),1);
   assert.equal(await page.locator('[data-editor-section=groupme]').count(),0);

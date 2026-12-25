@@ -53,7 +53,7 @@ export async function checkHubV2(browser,base){
       assert.equal(await page.inputValue('[name=description]'),'ASME Study Tables description.');
       assert.equal(await page.inputValue('[name=title]'),'Study Tables','Reuse keeps the title the officer typed');
       await page.locator('.caption-chip',{hasText:'Career'}).click();
-      assert.equal(await page.inputValue('[name=hashtags]'),'#EngineeringCareers #Internships #Networking');
+      assert.equal(await page.inputValue('[name=hashtags]'),'#StudyGroup #FinalsPrep #EngineeringStudents #EngineeringCareers #Internships #Networking','A set adds to the hashtags suggested from the title');
       assert.match(await page.locator('#caption-budget').innerText(),/Instagram caption: \d+/);
       await page.locator('[data-preset="big-event"]').click();
       assert.deepEqual(await page.evaluate(()=>['feedDays','feedTime','storyDays','storyTime','groupmeDays','groupmeFollowUpDays'].map(n=>document.querySelector(`[name=${n}]`).value)),['14','09:00','1','12:00','10','1']);

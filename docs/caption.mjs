@@ -52,16 +52,65 @@ export function captionHashtags(chapter = [], campaign = []) {
   }
   return out.join(' ');
 }
+// The opening and closing lines and how the details are set out. A campaign
+// without `caption` keeps the chapter's standard format.
+export const CAPTION_LAYOUTS = Object.freeze({classic:'Plain lines',icons:'With icons',labels:'Labeled',compact:'One line'});
+export const CAPTION_LIMITS = Object.freeze({opening:220,about:400,closing:160});
+export function validateCaption(caption) {
+  if (caption === undefined) return;
+  assert(caption && typeof caption === 'object' && !Array.isArray(caption) && Object.keys(caption).every(key => ['opening','about','closing','layout'].includes(key)), 'Caption must contain only opening, about, closing and layout');
+  for (const [key,limit] of Object.entries(CAPTION_LIMITS)) assert(caption[key] === undefined || (typeof caption[key] === 'string' && caption[key].length <= limit), `Caption ${key} must be text of at most ${limit} characters`);
+  assert(caption.layout === undefined || Object.hasOwn(CAPTION_LAYOUTS,caption.layout), 'Choose a valid caption layout');
+}
+const COUNTED = /\b(session|competition|event|workshop|tour|social|meeting|mixer|party|fair|contest|challenge|panel|talk|tournament|picnic|dinner|derby|showcase|kickoff|visit|seminar|hackathon|fundraiser)$/i;
+/**
+ * The event as it reads inside a sentence: "ASME ice skating event" -> "ice skating",
+ * "ASME Bar Social" -> "the Bar Social". `name` is empty for a title that is itself a sentence.
+ */
+export function eventName(title, config) {
+  const chapter = String(config?.brand?.shortName || '').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  let core = String(title || '').trim().replace(/\s+/g,' ');
+  if (chapter) core = core.replace(new RegExp(`^${chapter}(?:['’]s)?\\s+`,'i'),'');
+  core = core.replace(/([a-z]) event$/,'$1');
+  if (/^(gbm?|general body( meeting)?|general meeting)$/i.test(core)) return {name:'our general body meeting',core:'general body meeting'};
+  if (!core || core.length > 60 || /[.!?:]/.test(core)) return {name:'',core:''};
+  return {name:COUNTED.test(core) && !/^(the|a|an|our)\b/i.test(core) ? `the ${core}` : core,core};
+}
+const plain = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+/** Whether the description says something the title doesn't. Without that, the caption's `about` line stands in for it. */
+export const hasOwnDescription = ({title,description}, config) => !['',plain(title),plain(eventName(title,config).core)].includes(plain(description));
+const mentions = (text, title, config) => [title,eventName(title,config).core].some(name => plain(name) && ` ${plain(text)} `.includes(` ${plain(name)} `));
+const DETAILS = {
+  icons:v => ({when:`🗓️ ${v.when}`,location:v.location && `📍 ${v.location}`,food:v.food && `🍽️ ${v.food}`}),
+  labels:v => ({when:`When: ${v.when}`,location:v.location && `Where: ${v.location}`}),
+  compact:v => ({when:[v.when,v.location].filter(Boolean).join(' · '),location:''})
+};
 export function captionFor(c, config, {validateLength=true}={}) {
+  validateCaption(c.caption);
   const type = config.eventTypes?.find(t=>t.id===c.type);
   const lines = advertisingLines(c,config);
   const food = c.food === true ? lines.shift() : '';
-  const template = type?.captionTemplate || config.captionTemplate || '{title}\n{description}\n{when}\n{location}\n{food}\n{hashtags}';
+  let template = type?.captionTemplate || config.captionTemplate || '{title}\n{description}\n{when}\n{location}\n{food}\n{hashtags}';
   const values = { title:c.title, description:c.description || '', when:new Intl.DateTimeFormat('en-US',{timeZone:config.timezone,dateStyle:'full',timeStyle:'short'}).format(new Date(c.start)), location:typeof c.location==='string'?c.location:c.location?.name || '', food, advertising:lines.join('\n'), hashtags:captionHashtags(config.hashtags,c.hashtags), chapterName:config.chapterName };
+  const opening = c.caption?.opening?.trim() || '', closing = c.caption?.closing?.trim() || '', about = c.caption?.about?.trim() || '';
+  if (about && !hasOwnDescription(c,config)) values.description = about;
+  // Layouts need the date and place on lines of their own; a chapter template that puts them in a sentence keeps it.
+  if (/^\{when\}$/m.test(template) && /^\{location\}$/m.test(template)) Object.assign(values,DETAILS[c.caption?.layout]?.(values));
+  if (opening) {
+    values.opening = opening;
+    // An opening that names the event replaces the title line instead of repeating it.
+    const head = mentions(opening,c.title,config) ? '{opening}' : '{opening}\n\n{title}';
+    template = /^\{title\}$/m.test(template) ? template.replace(/^\{title\}$/m,head) : `{opening}\n\n${template}`;
+    if (!about && !hasOwnDescription(c,config)) values.description = '';
+  }
   const extras = [...(!template.includes('{food}') && c.advertising?.foodDetails?.trim() && food ? [food] : []), ...(!template.includes('{advertising}') ? lines : [])].join('\n');
   let extended = template;
   values.extraAdvertising = extras;
   if (extras) extended = template.includes('{hashtags}') ? template.replace('{hashtags}', '{extraAdvertising}\n{hashtags}') : `${template}\n{extraAdvertising}`;
+  if (closing) {
+    values.closing = closing;
+    extended = extended.includes('{hashtags}') ? extended.replace('{hashtags}','\n{closing}\n\n{hashtags}') : `${extended}\n\n{closing}`;
+  }
   const caption = extended.split(/\r?\n/).flatMap(line => {
     const rendered = line.replace(/\{(\w+)\}/g,(_,k)=>values[k]??'').trim();
     return line.trim() && !rendered ? [] : [rendered];

@@ -38,7 +38,7 @@ export function mountAcademicYears(container,options){
   container.querySelector('[data-year-create]').disabled=busy||!options.onCreateCampaign||!select.value;
   const remaining=(state.campaigns||[]).filter(c=>c.year===state.config.activeYear&&!c.cancelled&&!c.deletedAt&&!c.archived&&!c.demo&&Object.values(c.status||{}).some(value=>value==='pending'||value==='failed')).length;
   container.querySelector('[data-year-impact]').textContent=select.value===state.config.activeYear?`${select.value} is active. New campaigns use this year by default.`:`Activating ${select.value} makes its eligible campaigns available to the dispatcher and stops processing other years. ${remaining} current-year ${remaining===1?'campaign has':'campaigns have'} pending or failed steps. Existing campaigns, posting receipts, and archive history stay in their original years.`;
-  container.querySelector('[data-year-connection]').textContent=state.config.previewOnly?'Year settings are read-only in local preview mode.':editable?'Year changes save to the connected repository.':'Connect a GitHub token with Contents read and write to add or activate years.';
+  container.querySelector('[data-year-connection]').textContent=state.config.previewOnly?'Year settings are read-only in local preview mode.':editable?'Year changes save to the connected repository.':'Connect GitHub to add or activate years.';
  }
  function refresh(){
   const {config,campaigns=[]}=options.getState();if(!config)return;

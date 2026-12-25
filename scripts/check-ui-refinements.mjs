@@ -17,7 +17,7 @@ export async function checkUiRefinements(browser,base){
    await page.goto(base);await page.locator('.campaign-card').waitFor();
    const art=page.locator('.card-art>img');
    assert.equal(await art.isVisible(),false,'Decorative card headers omit ghosted flyer text');assert.equal(await page.locator('.card-art .art-label').first().isVisible(),true,'Chapter and type remain readable');
-   assert.equal(await page.locator('#timezone-label').textContent(),'Columbus time — Eastern time');
+   assert.equal(await page.locator('#timezone-label').textContent(),'Columbus time (Eastern)');
    await page.screenshot({path:`test-results/ui-refinement/after-dashboard-${theme}.png`});
    await page.locator('#campaign-list [data-detail]').first().click();assert.equal(await page.locator('#detail #detail-event-page').count(),1,'One member-page shortcut in drawer');assert.equal(await page.locator('#detail-event-page').isVisible(),true);assert.equal(await page.locator('#detail').textContent().then(text=>text.includes('America/New_York')),false);
    await page.locator('[data-close=detail]').click();await page.locator('#new-campaign').click();

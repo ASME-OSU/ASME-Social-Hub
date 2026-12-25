@@ -120,3 +120,20 @@ test('window insights compare windows only with enough posts',()=>{
   assert.match(windowHint(more,'12:00'),/^Tip: Evening/);
   assert.match(windowHint(more,'17:00'),/^Good pick/);
 });
+
+test('the plan only promises posts the dispatcher will send',()=>{
+  const config={timezone:'America/New_York',activeYear:'2026-27',defaultCadence:{feed:{daysBefore:7,time:'12:00'},story:{daysBefore:3,time:'12:00'}},integrations:{groupme:{enabled:true,mode:'bot'},linkedin:{enabled:false}}};
+  const now=Date.parse('2026-10-20T16:00:00Z'),bot={enabled:true,announce:true,daysBefore:7,time:'17:00',followUp:{enabled:true,daysBefore:1,time:'17:00'}};
+  const make=(extra={})=>({id:'x',year:'2026-27',title:'Panel',start:'2026-10-29T21:30:00Z',campaign:{feed:{enabled:true,daysBefore:7,time:'12:00'},groupme:bot,linkedin:{enabled:true,daysBefore:7,time:'12:00'}},...extra});
+  const states=(c,cfg=config,at=now)=>Object.fromEntries(plannedPosts([c],cfg,{now:at}).map(p=>[p.channel,p.state]));
+  assert.deepEqual(states(make()),{feed:'scheduled',groupme:'scheduled',groupmeFollowUp:'scheduled',linkedin:'paused'},'LinkedIn is paused for the chapter');
+  for(const extra of [{year:'2027-28'},{archived:true}]){assert.deepEqual([...new Set(Object.values(states(make(extra))))],['paused']);assert.deepEqual(upcomingPosts(plannedPosts([make(extra)],config,{now})),[]);}
+  assert.equal(states(make({year:'2025-26',status:{feed:'done'},results:{feed:{postedAt:'2026-10-19T16:00:00Z'}}})).feed,'posted','past years keep their history');
+  assert.equal(states(make(),{...config,integrations:{groupme:{enabled:false}}}).groupme,'paused');
+  // A failed GroupMe message needs an officer; it is not "running late", and its reminder will not go out.
+  const failed=make({status:{groupme:'failed'},results:{groupme:{botAttemptedAt:'2026-10-22T21:00:00Z',error:{code:'BOT_OUTCOME_UNKNOWN'}}}}),later=Date.parse('2026-10-23T00:30:00Z');
+  assert.equal(states(failed,config,later).groupme,'failed');assert.equal(states(failed,config,later).groupmeFollowUp,'skipped');
+  // After the first message, a failed reminder does not mark the first one as failed.
+  const reminder=states(make({status:{groupme:'failed'},results:{groupme:{botSentAt:'2026-10-22T21:00:00Z',followUp:{status:'failed'}}}}),config,Date.parse('2026-10-28T22:00:00Z'));
+  assert.equal(reminder.groupme,'posted');assert.equal(reminder.groupmeFollowUp,'failed');
+});

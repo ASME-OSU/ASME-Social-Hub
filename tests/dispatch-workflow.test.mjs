@@ -44,13 +44,34 @@ test('manual analytics-only refresh cannot publish or send alerts, and still per
   assert.equal(evaluate(analytics,{inputs:{analytics_only:true},github:{event_name:'workflow_dispatch'}}),true);
   assert.equal(evaluate(analytics,{inputs:{},github:{event_name:'schedule'}}),false);
   for(const name of ['Dispatch','Check token expiry','Report actionable failures']) {
-    const condition=runner.match(new RegExp(`- name: ${name}\\n        if: (.+)`))[1];
-    assert.equal(evaluate(condition,{inputs:{task:'dispatch',dry_run:false,analytics_only:true},always:()=>true}),false,name);
+    const condition=runner.match(new RegExp(`- name: ${name}\\n(?:        id: \\w+\\n)?        if: (.+)`))[1];
+    assert.equal(evaluate(condition,{inputs:{task:'dispatch',dry_run:false,analytics_only:true},always:()=>true,success:()=>true}),false,name);
   }
   for(const name of ['Insights','Prepare Pages data','Persist campaign state and site data']) {
-    const condition=runner.match(new RegExp(`- name: ${name}\\n        if: (.+)`))[1];
-    assert.equal(evaluate(condition,{inputs:{task:'insights',dry_run:false,analytics_only:true},always:()=>true}),true,name);
+    const condition=runner.match(new RegExp(`- name: ${name}\\n(?:        id: \\w+\\n)?        if: (.+)`))[1];
+    assert.equal(evaluate(condition,{inputs:{task:'insights',dry_run:false,analytics_only:true},always:()=>true,success:()=>true}),true,name);
   }
+});
+
+test('a failed post still updates insights and the dashboard, and other failures still stop the deploy',()=>{
+  const condition=name=>runner.match(new RegExp(`- name: ${name}\\n(?:        id: \\w+\\n)?        if: (.+)`))[1];
+  const deploys=[...runner.matchAll(/- uses: actions\/(configure-pages|upload-pages-artifact|deploy-pages)@[^\n]+\n        if: (.+)/g)].filter(m=>m[2].includes('inputs.task'));
+  assert.deepEqual(deploys.map(m=>m[1]),['configure-pages','upload-pages-artifact','deploy-pages']);
+  const run=(expression,{task,ok=false,...outcomes})=>Boolean(evaluate(expression,{inputs:{task,dry_run:false,analytics_only:false},github:{event_name:'schedule'},success:()=>ok,always:()=>true,steps:Object.fromEntries(['dispatch','catchup','pagesdata','persist'].map(id=>[id,{outcome:outcomes[id]||'skipped'}]))}));
+  // The dispatch step fails when any post fails.
+  assert.equal(run(condition('Prepare Pages data'),{task:'dispatch',dispatch:'failure'}),true);
+  assert.equal(run(condition('Insights'),{task:'insights',catchup:'failure'}),true,'one failed post does not stop insights for the others');
+  for(const [,,expression] of deploys) {
+    assert.equal(run(expression,{task:'dispatch',dispatch:'failure',pagesdata:'success',persist:'success'}),true,'officers can see the failure');
+    assert.equal(run(expression,{task:'dispatch',dispatch:'failure',pagesdata:'success',persist:'failure'}),false,'unsaved results are not published');
+    assert.equal(run(expression,{task:'dispatch',dispatch:'failure',pagesdata:'failure',persist:'success'}),false,'a broken build is not published');
+    assert.equal(run(expression,{task:'render'}),false,'a failed render is not published');
+    for(const task of ['dispatch','render','calendar','keepalive'])assert.equal(run(expression,{task,ok:true}),true,task);
+    assert.equal(run(expression,{task:'refresh',ok:true}),false);
+  }
+  // A failure before posting (install, checkout) must not reach the build.
+  assert.equal(run(condition('Prepare Pages data'),{task:'dispatch'}),false);
+  assert.doesNotMatch(runner.match(/- name: Dispatch\n[\s\S]*?(?=      - )/)[0],/continue-on-error/,'the job still ends as failed for the Officer Hub');
 });
 
 test('external dispatch defaults to preview and requires an explicit live mode',()=>{

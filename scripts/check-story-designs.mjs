@@ -39,12 +39,12 @@ export async function checkStoryDesigns(browser,base){
   for(const [name,value]of Object.entries({title:'Story background fixture',start:'2026-11-20T18:30',end:'2026-11-20T20:00',location:'Scott E100',description:'Private fixture used only for local verification.'}))await page.locator(`[name=${name}]`).fill(value);
   for(const background of ['color-wash','blueprint-rings','folded-paper']){
    await page.locator(`[name=storyBackground][value=${background}]`).check();
-   await page.waitForFunction(background=>{const f=document.querySelector('#artwork-preview-frame');return f.style.visibility==='visible'&&f.contentDocument?.querySelector('.page.'+background)&&f.contentDocument.querySelector('img.story-flyer')?.complete;},background);
-   assert.equal(await page.frameLocator('#artwork-preview-frame').locator('img.story-flyer').evaluate(img=>getComputedStyle(img).objectFit),'contain');
+   // One read: the preview can redraw between two, which replaces its frame. The whole flyer must fit.
+   await page.waitForFunction(background=>{const f=document.querySelector('#artwork-preview-frame'),img=f.contentDocument?.querySelector('img.story-flyer');return f.style.visibility==='visible'&&f.contentDocument?.querySelector('.page.'+background)&&img?.complete&&f.contentWindow.getComputedStyle(img).objectFit==='contain';},background);
   }
   await page.locator('#story-design-controls').screenshot({path:'test-results/story-design-controls.png'});
   await page.locator('[name=storyFlyerColors]').uncheck();assert.equal(await page.locator('#story-custom-palette').isVisible(),false,'Chapter colors hide custom swatches');await page.waitForFunction(()=>document.querySelector('#story-palette-note').textContent==='Using chapter colors.');assert.match(await page.locator('#story-palette').getAttribute('data-palette'),/#102840/);await page.locator('[name=storyFlyerColors]').check();
-  await page.locator('[data-close=editor]').first().click();await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-story-credential');await page.locator('#settings-form button.primary').click();await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
+  await page.locator('[data-close=editor]').first().click();await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-story-credential');await page.locator('#connect-token').click();await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
   await page.locator('[data-view=dashboard]').click();await page.locator('#new-campaign').click();
   for(const [name,value]of Object.entries({title:'Story background fixture',start:'2026-11-20T18:30',end:'2026-11-20T20:00',location:'Scott E100'}))await page.locator(`[name=${name}]`).fill(value);
   await page.locator('[name=storyBackground][value=blueprint-rings]').check();

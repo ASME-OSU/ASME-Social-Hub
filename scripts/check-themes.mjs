@@ -15,7 +15,10 @@ export async function checkThemes(browser,base){
  for(const theme of ['light','dark']){
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',colorScheme:theme});
   try{
-   const page=await context.newPage();await page.route('**/config/chapter.json',async route=>{const response=await route.fetch(),config=await response.json();await route.fulfill({json:{...config,showExamples:true,socialLinks:{...config.socialLinks,facebook:'https://www.facebook.com/chapter-test-fixture/',linktree:'https://linktr.ee/chapter-test-fixture'}}});});
+   const page=await context.newPage();
+   // The labeled examples are Oct 28 to Nov 12, 2026; pin the date so they stay upcoming.
+   await page.clock.install({time:new Date('2026-10-20T16:00:00Z')});
+   await page.route('**/config/chapter.json',async route=>{const response=await route.fetch(),config=await response.json();await route.fulfill({json:{...config,showExamples:true,socialLinks:{...config.socialLinks,facebook:'https://www.facebook.com/chapter-test-fixture/',linktree:'https://linktr.ee/chapter-test-fixture'}}});});
    await page.goto(base);await page.locator('.campaign-card').first().waitFor();
    assert.equal(await page.locator('#connection-label').textContent(),'Not connected');assert.equal(await page.locator('#header-connection-text').textContent(),'Not connected');assert.equal(await page.locator('.sidebar-foot').textContent().then(text=>/Plan once|Ohio State University/.test(text)),false);assert.equal(await page.locator('.workspace>footer .footer-social').textContent().then(text=>text.trim()),'ASME Hub');assert.equal(await page.locator('.workspace>footer .privacy-link').getAttribute('href'),'./privacy.html');
    assert.equal(await page.locator('.social-brand-facebook').first().getAttribute('fill'),'currentColor');
@@ -34,10 +37,10 @@ export async function checkThemes(browser,base){
    assert.equal(await page.locator('#sidebar').evaluate(e=>e.getBoundingClientRect().width),240);
    const expandedDivider=await page.locator('.sidebar-social .hub-shortcut-divider').boundingBox();assert.ok(expandedDivider.width>expandedDivider.height,'Expanded Hub divider is horizontal');
    await checkContrast(page,['#sidebar .sidebar-label','#sidebar .asme-hub-shortcut','#sidebar nav button.active']);
-   await checkContrast(page,['h1','.subtle','.stat-label','.stat small','.campaign-card h3','.campaign-card .card-info','.card-footer button','#new-campaign','nav button.active','.campaign-card .art-label','.campaign-card .art-label small','.campaign-card .art-date','.campaign-card .step-status','.campaign-card .step-time,.campaign-card .step-row time','.campaign-card .card-engagement p','.campaign-card .card-title-row .badge','#preview-banner p']);
+   await checkContrast(page,['h1','#campaign-sync-status','.posting-details-label','.stat-label','.stat small','.campaign-card h3','.campaign-card .card-info','.card-footer button','#new-campaign','nav button.active','.campaign-card .art-label','.campaign-card .art-label small','.campaign-card .art-date','.campaign-card .step-status','.campaign-card .step-time,.campaign-card .step-row time','.campaign-card .card-engagement p','.campaign-card .card-title-row .badge']);
    await page.setViewportSize({width:390,height:844});
-   assert.equal(await page.locator('#preview-banner p').isVisible(),true,'Phone onboarding retains the connection explanation');
-   await checkContrast(page,['#preview-banner p','.campaign-card .step-status','.campaign-card .step-time,.campaign-card .step-row time']);
+   assert.equal(await page.locator('#header-connection-text').isVisible(),true,'Phones still say the workspace is not connected');
+   await checkContrast(page,['#header-connection-text','.campaign-card .step-status','.campaign-card .step-time,.campaign-card .step-row time']);
    const channelType=await page.locator('.campaign-card .step-status').first().evaluate(el=>({size:parseFloat(getComputedStyle(el).fontSize),transform:getComputedStyle(el).textTransform}));
    assert.ok(channelType.size>=12,'Phone channel statuses are at least 12px');assert.equal(channelType.transform,'none','Channel statuses retain readable sentence case');
    const channels=await page.locator('.campaign-card').first().locator('.step-row').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().y));assert.ok(channels[1]>channels[0]&&channels[2]>channels[1],'Phone channels stack into readable rows');

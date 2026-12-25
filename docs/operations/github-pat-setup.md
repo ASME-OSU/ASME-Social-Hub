@@ -1,5 +1,7 @@
 # Officer access and first-time guide
 
+[Sign in with GitHub](github-sign-in.md) replaces these steps for most officers. This page covers the token form, which stays as a backup.
+
 The header’s ⓘ Guide button opens the campaign walkthrough, GitHub setup instructions, and visibility explanation. Settings also has a dedicated Step-by-step PAT setup guide and an expandable inline copy. Both PAT views use `docs/hub-guide.mjs` so their steps stay identical.
 
 For ASME-OSU/ASME-Social-Hub, connect to main. Each officer needs their own GitHub account with repository write access. The guide walks through profile Settings, Developer settings, Fine-grained tokens, organization ownership, Only select repositories, the selected repository, token generation, and Connect & verify. It also covers GitHub’s Confirm access prompt and organization approval.

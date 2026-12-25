@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STORY_BACKGROUNDS,validateStoryDesign,paletteFromPixels,resolveStoryPalette,renderStoryDesign} from '../docs/story-design.mjs';
+import {STORY_BACKGROUNDS,STORY_TONES,validateStoryDesign,paletteFromPixels,resolveStoryPalette,renderStoryDesign,textStoryColors,contrastRatio} from '../docs/story-design.mjs';
+import {DRAWN_BACKGROUNDS,storyPattern} from '../docs/story-patterns.mjs';
 test('Story design accepts only known treatments and normalized persisted colors',()=>{
   validateStoryDesign({background:'color-wash',paletteSource:'custom',palette:['#123456','#abcdef','#ffffff']});validateStoryDesign(undefined);validateStoryDesign({background:'color-wash',paletteSource:'flyer'});validateStoryDesign({background:'color-wash',paletteSource:'chapter'});assert.throws(()=>validateStoryDesign({background:'color-wash',paletteSource:'other'}));
   for(const background of Object.keys(STORY_BACKGROUNDS))validateStoryDesign({background,palette:['#123456','#abcdef','#ffffff']});
@@ -37,4 +38,23 @@ test('Stories without media use full-height type-led artwork without placeholder
   assert.match(html,/text-story/);assert.match(html,/height:1920px/);assert.match(html,/grid-template-rows:auto minmax\(0,1fr\) auto auto/);
   assert.match(html,/Meet &lt;engineers&gt;/);assert.match(html,/Scott E100/);assert.doesNotMatch(html,/<svg|abstract-card|class="logo"|story-flyer/);
  }
+});
+test('every look keeps Story text readable, whatever the palette',()=>{
+  for(const palette of [['#102840','#ba0c2f','#f2f5f9'],['#ffe9a0','#f7a7c6','#d7efff'],['#7043a0','#111111','#ffffff'],['#ffffff','#ffffff','#ffffff'],['#000000','#00ff00','#000000'],['#808080','#808080','#808080']])for(const tone of [undefined,...Object.keys(STORY_TONES)]){
+    const {text,base,wash,tint,fills}=textStoryColors(tone,palette);
+    for(const behind of [base,wash,tint,...fills])for(const key of ['ink','soft','body','faint'])assert.ok(contrastRatio(text[key],behind)>=4.5,`${tone} ${palette} ${key} on ${behind}`);
+  }
+});
+test('looks and drawn backgrounds render with and without a flyer, and always the same way',()=>{
+  const config={brand:{primary:'#102840',accent:'#ba0c2f',background:'#f2f5f9'}},seen=new Set();
+  for(const flyerSource of ['','https://example.org/flyer.png'])for(const background of Object.keys(STORY_BACKGROUNDS).filter(id=>id!=='template'))for(const tone of Object.keys(STORY_TONES)){
+    const design={background,tone,paletteSource:'chapter'};validateStoryDesign(design);
+    const args={campaign:{storyDesign:design},config,values:{flyerSource,title:'Title'}},html=renderStoryDesign(args);
+    assert.equal(html,renderStoryDesign(args));assert.doesNotMatch(html,/undefined|NaN/);assert.ok(html.includes(`class="page ${background} `));
+    if(DRAWN_BACKGROUNDS.includes(background))assert.match(html,/<svg class="decoration"/);
+    seen.add(html);
+  }
+  assert.equal(seen.size,2*3*(Object.keys(STORY_BACKGROUNDS).length-1));
+  assert.equal(storyPattern('color-wash',['#111111','#222222','#333333']),'');assert.equal(storyPattern('constructor',[]),'');
+  assert.throws(()=>validateStoryDesign({background:'waves',tone:'neon'}));
 });

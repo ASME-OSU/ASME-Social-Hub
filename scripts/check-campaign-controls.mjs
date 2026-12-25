@@ -181,7 +181,7 @@ export async function checkCampaignControls(browser,base) {
   await page.locator('[data-close=editor]').first().click();
 
   // A connected repository is mocked at the network boundary.
-  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-fixture-token-not-a-credential');await page.locator('#settings-form button.primary').click();
+  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-fixture-token-not-a-credential');await page.locator('#connect-token').click();
   await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
   await page.locator('[data-view=dashboard]').click();await page.locator(`#campaign-list [data-detail="${campaign.id}"]`).click();
   page.once('dialog',dialog=>dialog.dismiss());await exposeCampaignManagement(page);await page.locator('[data-delete]').click();assert.equal(writes.length,0,'Dismissed deletion cannot write');
@@ -201,7 +201,7 @@ export async function checkCampaignControls(browser,base) {
   await page.reload();await page.waitForSelector('#campaign-list .empty');assert.equal(await page.locator('[data-detail]').count(),0,'Deleted tombstone stays hidden after reload');
   // Cancellation stops posts but keeps an officer-visible archive record.
   remote=structuredClone(campaign);archive=[structuredClone(remote)];await page.reload();
-  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-fixture-token-not-a-credential');await page.locator('#settings-form button.primary').click();
+  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-fixture-token-not-a-credential');await page.locator('#connect-token').click();
   await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');await page.locator('[data-view=dashboard]').click();
   await page.locator(`#campaign-list [data-detail="${campaign.id}"]`).click();
   const beforeCancellation=writes.length;
@@ -226,7 +226,8 @@ export async function checkCampaignControls(browser,base) {
   assert.equal(await page.locator('#detail-artwork-dialog').isVisible(),false);
   // A failed feed image must not hide the shared enlarge trigger for later carousel images.
   await page.route('**/media/2026-27/browser-controls-fixture-feed.jpg',route=>route.fulfill({status:404,body:'Fixture feed cover unavailable'}));
-  await page.locator('[data-close=detail]').click();await page.locator(`#archive-list [data-detail="${campaign.id}"]`).click();
+  // The cover already loaded once, so the browser may reuse it from memory; reload to make it fail.
+  await page.reload();await page.locator('nav [data-view=archive]').click();await page.locator(`#archive-list [data-detail="${campaign.id}"]`).click();
   const recoveringFeed=page.locator('#detail-instagram-preview');
   await recoveringFeed.locator('.ig-image-unavailable').waitFor({state:'visible'});
   await recoveringFeed.locator('.ig-next').click();
