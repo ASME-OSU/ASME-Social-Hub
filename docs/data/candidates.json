@@ -1,22 +1,6 @@
 {
-  "generatedAt": "2026-12-24T14:20:01.223Z",
+  "generatedAt": "2026-12-25T14:16:30.787Z",
   "events": [
-    {
-      "id": "69n260ucpg7egi1r48mgcppb38@google.com::2026-12-24T00:00:00.000Z",
-      "title": "President's Day Observed - offices closed",
-      "start": "2026-12-24T00:00:00.000Z",
-      "end": "2026-12-25T00:00:00.000Z",
-      "allDay": true,
-      "location": "",
-      "description": "",
-      "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-07-09T23:08:27.000Z",
-      "source": {
-        "kind": "ical",
-        "uid": "69n260ucpg7egi1r48mgcppb38@google.com::2026-12-24T00:00:00.000Z",
-        "calendarUid": "69n260ucpg7egi1r48mgcppb38@google.com"
-      }
-    },
     {
       "id": "2ddh0v5kl4airldnge5gnipank@google.com::2026-12-25T00:00:00.000Z",
       "title": "Christmas - offices closed",
