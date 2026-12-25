@@ -50,7 +50,7 @@ export async function checkGroupMePreview(browser,base) {
   await detail.screenshot({path:'test-results/groupme-preview/detail-mobile.png'});
   await page.locator('[data-close=detail]').click();await page.setViewportSize({width:1440,height:1000});
 
-  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-groupme-preview-token');await page.locator('#settings-form button.primary').click();
+  await page.locator('[data-view=settings]').click();await page.locator('[name=token]').fill('mock-groupme-preview-token');await page.locator('#connect-token').click();
   await page.waitForFunction(()=>document.querySelector('#connection-label').textContent==='Connected');
   await page.locator('[data-view=dashboard]').click();await page.locator('#new-campaign').click();await page.locator('#artwork-preview [data-preview-format=groupme]').click();
   for(const [name,value]of Object.entries({title:'GroupMe preview fixture',start:'2026-11-20T18:30',end:'2026-11-20T20:00',location:'Fixture room',description:'Meet other engineers.\nBring an idea to build together.'}))await page.locator(`[name=${name}]`).fill(value);

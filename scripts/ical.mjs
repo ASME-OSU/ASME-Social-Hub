@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import ical from 'node-ical';
-import {calendarChange} from '../docs/calendar-changes.mjs';
+import {calendarChange,calendarRemoval,movedEvent} from '../docs/calendar-changes.mjs';
 const text = value => value == null ? '' : typeof value === 'object' && 'val' in value ? String(value.val || '') : String(value);
 const iso = value => value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toISOString() : '';
 function eventDateIso(value, allDay) {
@@ -20,7 +20,7 @@ export async function parseCalendar(source, {from = new Date(), to = new Date(Da
       if (text(instance.event.status).toUpperCase()==='CANCELLED') continue;
       const start=eventDateIso(instance.start,Boolean(instance.isFullDay));
       const uid=text(event.uid); const occurrenceId=`${uid}::${start}`;
-      events.push({id:occurrenceId,title:text(instance.summary || event.summary)||'Untitled Event',start,end:eventDateIso(instance.end,Boolean(instance.isFullDay)),allDay:Boolean(instance.isFullDay),location:text(event.location),description:instance.isRecurring&&!instance.isOverride?'':text(event.description),url:sourceUrl,updated:iso(event.lastmodified||event.dtstamp),source:{kind:'ical',uid:occurrenceId,calendarUid:uid}});
+      events.push({id:occurrenceId,title:text(instance.summary || event.summary)||'Untitled Event',start,end:eventDateIso(instance.end,Boolean(instance.isFullDay)),allDay:Boolean(instance.isFullDay),location:text(event.location),description:instance.isRecurring&&!instance.isOverride?'':text(event.description),url:sourceUrl,updated:iso(event.lastmodified||event.dtstamp),source:{kind:'ical',uid:occurrenceId,calendarUid:uid,...(instance.isRecurring||component.rrule?{recurring:true}:{})}});
     }
   }
   return [...new Map(events.map(e=>[e.id,e])).values()].sort((a,b)=>a.start.localeCompare(b.start));
@@ -35,7 +35,18 @@ export async function refreshCandidates({root=process.cwd(),fetchImpl=fetch,now=
   for (const year of await fs.readdir(campaignRoot).catch(()=>[])) for(const name of await fs.readdir(path.join(campaignRoot,year)).catch(()=>[])) if(name.endsWith('.json')) {
     const c=JSON.parse(await fs.readFile(path.join(campaignRoot,year,name),'utf8')); if(c.source?.kind==='ical') used.set(c.source.uid,c);
   }
-  const result={generatedAt:now.toISOString(),events:events.filter(e=>!used.has(e.source.uid)),changes:events.filter(e=>used.has(e.source.uid)).map(e=>calendarChange(e,used.get(e.source.uid))).filter(Boolean)};
+  const changes=events.filter(e=>used.has(e.source.uid)).map(e=>calendarChange(e,used.get(e.source.uid))).filter(Boolean);
+  // Campaigns for upcoming events that are no longer at their time on the calendar.
+  const listed=new Set(events.map(e=>e.source.uid)),moved=new Set();
+  for(const c of used.values()) {
+    if(!events.length||listed.has(c.source.uid)||c.cancelled||c.deletedAt||c.archived||c.demo||!(Date.parse(c.start)>+now)) continue;
+    const event=movedEvent(c,events);
+    // A moved event already has its campaign, so it is not a new suggestion. Once
+    // the campaign has the new time there is nothing left to compare.
+    if(event) { moved.add(event.source.uid); const change=calendarChange(event,c); if(change) changes.push({...change,source:c.source}); }
+    else changes.push(calendarRemoval(c));
+  }
+  const result={generatedAt:now.toISOString(),events:events.filter(e=>!used.has(e.source.uid)&&!moved.has(e.source.uid)),changes};
   await fs.mkdir(path.join(root,'data'),{recursive:true}); await fs.writeFile(path.join(root,'data/candidates.json'),JSON.stringify(result,null,2)+'\n'); return result;
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) refreshCandidates().then(r=>console.log(`Refreshed ${r.events.length} calendar suggestions.`)).catch(()=>{console.error('Calendar refresh failed; check feed URL and configuration.');process.exitCode=1;});

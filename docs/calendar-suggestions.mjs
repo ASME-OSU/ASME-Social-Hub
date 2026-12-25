@@ -1,4 +1,5 @@
 import {localInput} from './time.mjs';
+import {titleSimilarity} from './campaign-reuse.mjs';
 
 export const CALENDAR_SUGGESTION_LIMIT=5;
 const FILTERS=new Set(['timed','all','all-day']);
@@ -25,9 +26,14 @@ export function calendarSuggestionState(candidates=[],campaigns=[],{now=new Date
   now=new Date(now);
   if(!Number.isFinite(+now))throw Error('Invalid calendar suggestion time');
   const today=todayInZone(now,timezone),used=new Set(campaigns.map(c=>c.source?.uid).filter(Boolean)),seen=new Set();
+  // A campaign made by hand has no calendar ID: match it by day and title instead.
+  const manual=new Map();
+  for(const c of campaigns)if(!c.demo&&!c.source?.uid&&Number.isFinite(Date.parse(c.start))){const day=localInput(c.start,timezone).slice(0,10);manual.set(day,[...(manual.get(day)||[]),c.title]);}
   const available=candidates.filter(event=>{
     const id=uid(event);if(!id||used.has(id)||seen.has(id))return false;
     const start=Date.parse(event.start);if(!Number.isFinite(start))return false;
+    const day=event.allDay?calendarSourceDay(event.start):localInput(event.start,timezone).slice(0,10);
+    if((manual.get(day)||[]).some(title=>titleSimilarity(title,event.title)>=.5))return false;
     // All-day dates remain reachable throughout their source calendar day. Their
     // exclusive end date also allows multi-day calendar dates already in progress.
     const upcoming=event.allDay?((calendarSourceDay(event.end)||calendarSourceDay(event.start))>today||calendarSourceDay(event.start)>=today):start>+now;
@@ -49,14 +55,14 @@ export function calendarSuggestionDate(event,{timezone='UTC',format}={}) {
   return `${firstLabel}${last>first?' – '+date.format(new Date(last+'T00:00:00Z')):''} · All day`;
 }
 
-export function calendarSuggestionRows(events,{timezone='UTC',format,esc=escape}={}) {
+export function calendarSuggestionRows(events,{timezone='UTC',format,esc=escape,planBy=()=>null}={}) {
   return events.map(event=>{
     const allDay=Boolean(event.allDay),zone=allDay?'UTC':timezone;
     const when=new Date(allDay?calendarSourceDay(event.start)+'T00:00:00Z':event.start);
     const day=new Intl.DateTimeFormat('en-US',{timeZone:zone,day:'numeric'}).format(when);
     const month=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short'}).format(when);
-    const location=typeof event.location==='string'?event.location.trim():event.location?.name?.trim()||'';
-    return `<div class="suggestion" role="listitem"><div class="date-box" aria-hidden="true">${esc(day)}<small>${esc(month)}</small></div><div><strong>${esc(event.title||'Untitled event')}</strong><p><time datetime="${esc(allDay?calendarSourceDay(event.start):event.start)}">${esc(calendarSuggestionDate(event,{timezone,format}))}</time>${location?' · '+esc(location):''}</p></div><button type="button" data-suggest="${esc(uid(event))}" aria-label="Create campaign for ${esc(event.title||'Untitled event')}" style="min-height:44px">Create campaign ＋</button></div>`;
+    const location=typeof event.location==='string'?event.location.trim():event.location?.name?.trim()||'',plan=planBy(event);
+    return `<div class="suggestion" role="listitem"><div class="date-box" aria-hidden="true">${esc(day)}<small>${esc(month)}</small></div><div><strong>${esc(event.title||'Untitled event')}</strong><p><time datetime="${esc(allDay?calendarSourceDay(event.start):event.start)}">${esc(calendarSuggestionDate(event,{timezone,format}))}</time>${location?' · '+esc(location):''}</p>${plan?`<p class="plan-by" data-state="${esc(plan.state)}">${esc(plan.text)}</p>`:''}</div><button type="button" data-suggest="${esc(uid(event))}" aria-label="Create campaign for ${esc(event.title||'Untitled event')}" style="min-height:44px">Create campaign ＋</button></div>`;
   }).join('');
 }
 
@@ -66,7 +72,7 @@ export function calendarSuggestionRows(events,{timezone='UTC',format,esc=escape}
  * Candidate metadata has no reliable chapter/university category, so filters
  * describe timed events and all-day dates rather than guessing from titles.
  */
-export function mountCalendarSuggestions({container,candidates=[],campaigns=[],format,esc=escape,onCreate,timezone='UTC',now=()=>new Date()}) {
+export function mountCalendarSuggestions({container,candidates=[],campaigns=[],format,esc=escape,onCreate,timezone='UTC',now=()=>new Date(),planBy}) {
   const doc=container.ownerDocument;
   const controls=doc.createElement('div');controls.className='calendar-suggestion-controls';
   controls.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;';
@@ -87,7 +93,7 @@ export function mountCalendarSuggestions({container,candidates=[],campaigns=[],f
     for(const option of select.options)option.textContent=({timed:'Timed events',all:'All events','all-day':'All-day dates'})[option.value]+` (${state.counts[option.value]})`;
     const noun=filter==='timed'?'timed event':filter==='all-day'?'all-day date':'event';const kind=noun+(state.total===1?'':'s');
     count.textContent=`Showing ${state.visible.length} of ${state.total} ${kind}.`+(filter==='timed'&&state.counts['all-day']?` ${state.counts['all-day']} all-day ${state.counts['all-day']===1?'date is':'dates are'} available in the filter.`:'');
-    list.innerHTML=state.visible.length?calendarSuggestionRows(state.visible,{timezone,format,esc}):'<div class="empty" role="listitem">'+(state.counts.all?'No calendar suggestions match this filter. Choose another filter to see available dates.':'No new calendar suggestions. Calendar events will appear here after the calendar sync runs.')+'</div>';
+    list.innerHTML=state.visible.length?calendarSuggestionRows(state.visible,{timezone,format,esc,planBy}):'<div class="empty" role="listitem">'+(state.counts.all?'No calendar suggestions match this filter. Choose another filter to see available dates.':'No new calendar suggestions. Calendar events will appear here after the calendar sync runs.')+'</div>';
     footer.hidden=!state.hasMore;more.textContent=expanded?'Show fewer':`Show all ${state.total} ${kind}`;more.setAttribute('aria-expanded',String(expanded));
     return state;
   }

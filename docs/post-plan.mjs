@@ -4,7 +4,7 @@
 import {fireTime,localInput} from './time.mjs';
 import {groupMeDue} from './groupme-schedule.mjs';
 import {windowFor,windowEndsAt} from './post-windows.mjs';
-import {linkedinPlan} from './linkedin.mjs';
+import {linkedinEnabled,linkedinPlan} from './linkedin.mjs';
 
 export const CHANNEL_LABELS=Object.freeze({feed:'Instagram feed',story:'Instagram story',groupme:'GroupMe',groupmeFollowUp:'GroupMe follow-up',linkedin:'LinkedIn'});
 const LATE_GRACE_MS=2*60*60*1000;
@@ -13,11 +13,14 @@ const RETRY_WINDOW_MS=24*60*60*1000;
 const valid=value=>Number.isFinite(Date.parse(value));
 const live=c=>!c.cancelled&&!c.deletedAt;
 
-function state(done,failed,skipped,at,time,now,eventStart){
+// A post the dispatcher will not send as things stand: another academic year, an
+// archived campaign, or a channel the chapter has turned off.
+function state(done,failed,skipped,at,time,now,eventStart,paused){
   if(done)return 'posted';
   if(failed)return 'failed';
   if(skipped)return 'skipped';
   if(now>=Date.parse(at)+RETRY_WINDOW_MS||now>=Date.parse(eventStart))return 'missed';
+  if(paused)return 'paused';
   const late=Math.max(Date.parse(at)+LATE_GRACE_MS,valid(windowEndsAt(at,time))?Date.parse(windowEndsAt(at,time)):0);
   return now>=late?'late':'scheduled';
 }
@@ -30,9 +33,10 @@ export function plannedPosts(campaigns,config,{now=Date.now()}={}){
   for(const c of campaigns||[]){
     if(!live(c)||!valid(c.start))continue;
     const base={campaignId:c.id,title:c.title||'Untitled event',year:c.year,demo:!!c.demo,eventStart:c.start};
-    const add=(channel,at,time,{done,failed,skipped,postedAt})=>{
+    const inactive=!!c.archived||(!!config.activeYear&&c.year!==config.activeYear);
+    const add=(channel,at,time,{done,failed,skipped,paused,postedAt})=>{
       if(!valid(at))return;
-      posts.push({...base,channel,label:CHANNEL_LABELS[channel],at,time,window:windowFor(time)?.id||null,postedAt:valid(postedAt)?postedAt:null,state:state(done,failed,skipped,at,time,now,c.start)});
+      posts.push({...base,channel,label:CHANNEL_LABELS[channel],at,time,window:windowFor(time)?.id||null,postedAt:valid(postedAt)?postedAt:null,state:state(done,failed,skipped,at,time,now,c.start,inactive||paused)});
     };
     for(const k of ['feed','story']){
       const cadence={...config.defaultCadence?.[k],...c.campaign?.[k]};
@@ -42,14 +46,16 @@ export function plannedPosts(campaigns,config,{now=Date.now()}={}){
     }
     const g=c.campaign?.groupme;
     if(g?.enabled===true&&g.announce===true){
-      const r=c.results?.groupme||{};
-      add('groupme',safe(()=>groupMeDue(c,config,'initial')),g.time||c.campaign?.feed?.time||config.defaultCadence?.feed?.time,{done:!!r.botSentAt,failed:r.botStatus==='failed',postedAt:r.botSentAt});
-      if(g.followUp?.enabled)add('groupmeFollowUp',safe(()=>groupMeDue(c,config,'followUp')),g.followUp.time||'12:00',{done:!!r.followUp?.botSentAt,failed:r.followUp?.status==='failed',postedAt:r.followUp?.botSentAt});
+      const r=c.results?.groupme||{},s=r.botSentAt?'done':c.status?.groupme,paused=config.integrations?.groupme?.enabled===false;
+      add('groupme',safe(()=>groupMeDue(c,config,'initial')),g.time||c.campaign?.feed?.time||config.defaultCadence?.feed?.time,{done:s==='done',failed:s==='failed',skipped:s==='skipped',paused,postedAt:r.botSentAt});
+      if(g.followUp?.enabled)add('groupmeFollowUp',safe(()=>groupMeDue(c,config,'followUp')),g.followUp.time||'12:00',{done:!!r.followUp?.botSentAt,failed:r.followUp?.status==='failed',
+        // The reminder waits for the first message, so it never goes out if that one didn't.
+        skipped:r.followUp?.status==='skipped'||['failed','skipped'].includes(s),paused,postedAt:r.followUp?.botSentAt});
     }
     const li=linkedinPlan(c,config);
     if(li.enabled){
       const s=c.status?.linkedin;
-      add('linkedin',safe(()=>fireTime({...c,campaign:{...c.campaign,linkedin:li}},'linkedin',zone)),li.time,{done:s==='done'||!!c.results?.linkedin?.postedAt,failed:s==='failed',skipped:s==='skipped',postedAt:c.results?.linkedin?.postedAt});
+      add('linkedin',safe(()=>fireTime({...c,campaign:{...c.campaign,linkedin:li}},'linkedin',zone)),li.time,{done:s==='done'||!!c.results?.linkedin?.postedAt,failed:s==='failed',skipped:s==='skipped',paused:!linkedinEnabled(config),postedAt:c.results?.linkedin?.postedAt});
     }
   }
   return posts.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
@@ -68,7 +74,7 @@ export const localDay=(instant,zone)=>localInput(instant,zone).slice(0,10);
 export function crowdedDays(posts,zone){
   const groups=new Map();
   for(const p of posts){
-    if(p.state==='skipped'||p.state==='missed')continue;
+    if(['skipped','missed','paused'].includes(p.state))continue;
     const channel=p.channel==='groupmeFollowUp'?'groupme':p.channel,key=localDay(p.at,zone)+'|'+channel;
     if(!groups.has(key))groups.set(key,new Map());
     groups.get(key).set(p.campaignId,p.title);

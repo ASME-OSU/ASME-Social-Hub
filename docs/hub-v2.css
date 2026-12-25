@@ -137,13 +137,8 @@ main{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),line
 
 /* Four destinations in the phone tab bar now that Calendar has joined. */
 @media(max-width:699px){#sidebar nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* Desktop: Next up shares one band with the sync status, keeping the cards above the fold. */
+/* Desktop: a compact Next up keeps the cards above the fold. */
 @media(min-width:900px){
-  .dashboard-band{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;margin:0 0 16px}
-  .dashboard-band .next-up-section{margin:0}
-  .dashboard-band .campaign-sync{flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;gap:8px;margin:0}
-  .dashboard-band .campaign-sync p{line-height:1.4}
-  .dashboard-band{margin-bottom:8px}
   .next-up{padding:9px 16px;gap:2px 16px}
   .next-up-title{font-size:20px;margin:0 0 3px}
   .next-up-title .next-up-kicker{display:inline;margin-right:8px;vertical-align:.25em}
@@ -165,3 +160,82 @@ main{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),line
 .cal-chip-title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .cal-chip small{white-space:normal}
 .cal-event{overflow-wrap:anywhere}
+
+/* Planning ahead: the next event without a campaign, and when its first post is due. */
+.next-up-date{align-content:center;gap:2px;color:var(--scarlet);font-size:24px}
+.next-up-date small{font:700 11px/1 var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next-up.is-planning .next-up-art{box-shadow:none}
+.next-up.is-planning .next-up-open{margin-left:-4px}
+.next-up-countdown[data-state="ahead"]{background:var(--ice);color:var(--ink)}
+.next-up-countdown[data-state="soon"]{background:rgb(232 163 23 / .16);color:var(--ink)}
+.next-up-later:has(.next-up-todo){padding-block:4px;gap:0}
+.next-up-later li:has(+li .next-up-todo){padding-top:4px}
+.next-up-todo{display:flex;align-items:center;gap:7px;width:100%;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:13px;font-weight:400;text-align:left;cursor:pointer}
+.next-up-todo>span:first-child{flex:none;width:9px;color:var(--scarlet);font-size:12px}
+.next-up-todo>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-up-later .next-up-todo small{display:block;margin:0;color:var(--scarlet);font-weight:600}
+.next-up-later .next-up-todo small::before{content:none}
+.next-up-todo:hover strong{text-decoration:underline}
+.suggestion .plan-by{margin-top:4px;font-weight:600;color:var(--muted)}
+.suggestion .plan-by[data-state="soon"],.suggestion .plan-by[data-state="passed"]{color:var(--scarlet)}
+
+/* Calendar: events still to plan (dashed) and university dates. */
+.cal-open{display:block;width:100%;min-width:0;text-align:left;border:1px dashed color-mix(in srgb,var(--ink) 45%,transparent);border-radius:8px;padding:4px 6px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;cursor:pointer}
+.cal-open:hover{background:var(--ice)}
+.cal-open small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.cal-open-key{display:inline-grid;place-items:center;width:18px;height:18px;border:1px dashed color-mix(in srgb,var(--ink) 45%,transparent);border-radius:5px;color:var(--ink);font-size:11px}
+.cal-note{color:var(--muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.cal-chip[data-state="paused"]{opacity:.6;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:699px){.cal-open{font-size:13.5px;padding:8px 10px}.cal-note{flex:1;min-width:0;font-size:13px;align-self:center}.cal-cell:has(.cal-items>li) .cal-note{flex-basis:calc(100% - 60px)}.cal-items:empty{display:none}}
+
+/* Editor: things the schedule runs into. Advice, so quieter than a warning. */
+.schedule-notes{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.55}
+.schedule-notes ul{margin:4px 0 0;padding-left:18px}
+.schedule-notes li+li{margin-top:3px}
+
+/* An empty dashboard takes one full-width row, not a tall half-width card. */
+#campaign-list.campaign-grid:has(>.empty){display:block;padding:0}
+#campaign-list>.empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px 24px;border-radius:16px;text-align:left}
+#campaign-list>.empty>div{flex:1 1 300px;min-width:0}
+#campaign-list>.empty strong{margin-bottom:4px;font-size:22px;color:var(--ink)}
+#campaign-list>.empty button{margin:0;flex:none}
+
+@media(max-width:699px){#view-calendar .page-heading>button{margin-top:16px}}
+
+/* The dashboard opens with the next event; posting status and sync share one quiet line under it. */
+.dashboard-status{display:flex;align-items:flex-start;gap:8px 20px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.dashboard-status:has(.dispatcher-health[data-state=failed],.dispatcher-health[data-state=stale]){border-bottom:0}
+.dashboard-status .dispatcher-health{flex:1;min-width:0;margin:0;border-bottom:0}
+.dashboard-status .dispatcher-health:is([data-state=failed],[data-state=stale]){border:1px solid var(--status-failed-line)}
+.dashboard-status .campaign-sync{flex:none;max-width:100%;min-height:48px;margin:0 0 0 auto;gap:10px}
+.dashboard-status .campaign-sync p{font-size:12px}
+:root .dashboard-status .campaign-sync #refresh-campaigns{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border-color:transparent;background:transparent;font-size:12px}
+#settings-form{scroll-margin-top:88px}
+#appearance-heading~h3{margin:20px 0 4px;font-size:15px}
+@media(max-width:699px){
+  #view-dashboard .page-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 8px}
+  #view-dashboard .page-heading h1{font-size:32px}
+  #view-dashboard .campaign-heading-actions{flex:1 0 auto;margin:0}
+  #view-dashboard .campaign-heading-actions #new-campaign{margin-left:auto}
+  .dashboard-status{gap:0 6px}
+  .dashboard-status .campaign-sync{gap:4px}
+  :root .dashboard-status .campaign-sync #refresh-campaigns{justify-content:center;min-width:44px;padding:6px;font-size:16px}
+  .dashboard-status .refresh-label{display:none}
+  /* The sync time is routine on a phone, so only screen readers get it; problems still show. */
+  .dashboard-status #campaign-sync-status[data-routine]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dashboard-status:has(#campaign-sync-status:not([data-routine]),.dispatcher-health[data-state=failed],.dispatcher-health[data-state=stale]){flex-wrap:wrap}
+  .dashboard-status .dispatcher-health:is([data-state=failed],[data-state=stale]),.dashboard-status:has(#campaign-sync-status:not([data-routine]))>.dispatcher-health{flex-basis:100%}
+  .dashboard-status:has([data-state=failed],[data-state=stale]) #campaign-sync-status[data-routine]{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+}
+
+/* Sign in with GitHub leads the connection panel; the token form stays one click away. */
+.sign-in-panel{margin:18px 0 22px}
+#sign-in-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;font-size:15px}
+.github-mark{flex:none}
+#sign-in-start .check{margin:16px 0 0;min-height:44px}
+#sign-in-start .field-help{margin:0}
+#sign-out-button{min-height:44px}
+.token-connection:not(.is-optional)>summary{display:none}
+.token-connection.is-optional{border-top:1px solid var(--line);padding-top:6px}
+.token-connection.is-optional>summary{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+@media(max-width:699px){#sign-in-button{width:100%}}

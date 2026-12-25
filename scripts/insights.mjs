@@ -7,16 +7,20 @@ export async function collectInsights(campaign,{client=createInstagramClient(),n
   for(const channel of ['feed','story']) {
     const result=campaign.results[channel]; if(!result?.mediaId || !result.postedAt) continue;
     const age=(now-new Date(result.postedAt))/86400000;
-    // Story insights disappear quickly; collect inside 24h. Feed snapshots at day 1 and 7.
+    // Feed snapshots at day 1 and 7. Story insights disappear after 24 hours, so
+    // every run until then replaces the story's snapshot: the last one is the
+    // fullest count, and a run minutes after posting can't leave a story at zero.
     const day=channel==='story' ? (age>=0 && age<1 ? 0 : null) : age>=7 ? 7 : age>=1 ? 1 : null;
-    if(day===null || campaign.results.insights.some(x=>x.channel===channel&&x.day===day&&x.mediaId===result.mediaId)) continue;
+    const existing=campaign.results.insights.find(x=>x.channel===channel&&x.day===day&&String(x.mediaId)===String(result.mediaId));
+    if(day===null || (existing && channel!=='story')) continue;
     const metrics=channel==='story'?'reach,replies':'reach,likes,saved';
     try {
       const response=await client.request(`${encodeURIComponent(result.mediaId)}/insights`,{fields:{metric:metrics}});
       const values={}; for(const metric of response.data || []) { const value=metric.values?.[0]?.value ?? metric.total_value?.value; if(metrics.split(',').includes(metric.name)&&typeof value==='number'&&Number.isFinite(value)) values[metric.name]=value; }
       if (!Object.keys(values).length) throw new Error('No supported metrics returned');
-      campaign.results.insights.push({channel,day,mediaId:String(result.mediaId),recordedAt:now.toISOString(),metrics:values});
-    } catch { campaign.log ||= []; campaign.log.push({at:now.toISOString(),step:'insights',message:`${channel} metrics unavailable; check permission, media age, and supported metrics.`}); }
+      const snapshot={channel,day,mediaId:String(result.mediaId),recordedAt:now.toISOString(),metrics:values};
+      if(existing) Object.assign(existing,snapshot); else campaign.results.insights.push(snapshot);
+    } catch { if(existing) continue; campaign.log ||= []; campaign.log.push({at:now.toISOString(),step:'insights',message:`${channel} metrics unavailable; check permission, media age, and supported metrics.`}); }
   }
   return campaign;
 }

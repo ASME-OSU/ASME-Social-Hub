@@ -14,6 +14,7 @@
     "render": "node scripts/render-flyers.mjs",
     "doctor": "node scripts/doctor.mjs",
     "calendar": "node scripts/ical.mjs",
+    "setup:sign-in": "node scripts/setup-sign-in.mjs",
     "check": "node scripts/check.mjs",
     "check:pwa": "node scripts/check-pwa.mjs",
     "check:browser": "node scripts/browser-check.mjs"

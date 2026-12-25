@@ -8,7 +8,7 @@ const styles=new Set(['blueprint','editorial','refined-blueprint','editorial-pos
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imageURL=value=>{try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}};
 
-export function createFlyerPreview({form,getConfig,getExisting,getUpload,getStoryDesign,getFeedUpload=getUpload,getFeedInfo=()=>({count:1,index:0}),refreshGroupMe=()=>null,refreshLinkedIn=()=>null}) {
+export function createFlyerPreview({form,getConfig,getExisting,getUpload,getStoryDesign,getCaption=()=>undefined,getFeedUpload=getUpload,getFeedInfo=()=>({count:1,index:0}),refreshGroupMe=()=>null,refreshLinkedIn=()=>null}) {
   const details=document.querySelector('#artwork-preview'),frame=document.querySelector('#artwork-preview-frame'),inlineStage=frame.parentElement,status=document.querySelector('#artwork-preview-status'),caption=document.querySelector('#artwork-preview-caption');
   const expanded=document.querySelector('#preview-dialog'),canvas=document.querySelector('#preview-dialog-canvas'),expandedStage=document.querySelector('.expanded-preview-stage'),zoom=document.querySelector('#preview-zoom');
   const inlineCanvas=document.querySelector('.inline-preview-canvas'),inlineZoom=document.querySelector('#inline-preview-zoom'),captionToggle=document.querySelector('#toggle-preview-caption');
@@ -92,7 +92,7 @@ export function createFlyerPreview({form,getConfig,getExisting,getUpload,getStor
       if(missingDate)source=source.replace(/{{(date|day|month|shortDate|time)}}/g,(_,key)=>({date:'Choose a date',day:'—',month:'DATE',shortDate:'Choose a date',time:'Choose a time'}[key]));
       const advertising={};for(const key of ['foodDetails','benefit','speaker','audience','cost','rsvpUrl','preparation','accessibilityContact'])if(f[key].value.trim())advertising[key]=f[key].value.trim();
       if(f.rsvpDeadline.value)advertising.rsvpDeadline=fromLocal(f.rsvpDeadline.value,config.timezone);
-      const campaign={title:f.title.value.trim()||'Your event title',description:f.description.value.trim(),hashtags:parseHashtags(f.hashtags?.value),start,type:f.type.value,location:f.location.value.trim()||'Building and room',food:f.food.checked,advertising,storyDesign:getStoryDesign(),flyerUrl:imageURL(getExisting()?.flyerUrl)};
+      const campaign={title:f.title.value.trim()||'Your event title',description:f.description.value.trim(),caption:getCaption(),hashtags:parseHashtags(f.hashtags?.value),start,type:f.type.value,location:f.location.value.trim()||'Building and room',food:f.food.checked,advertising,storyDesign:getStoryDesign(),flyerUrl:imageURL(getExisting()?.flyerUrl)};
       let postCaption='',captionError='';
       try{postCaption=missingDate?'Choose the event date to preview the publishing caption.':captionFor(campaign,config);}catch(error){captionError=error.message;}
       const feedInfo=getFeedInfo(),count=channel==='feed'&&!f.feedImage.value.trim()?Math.max(1,feedInfo.count):1,index=count>1?feedInfo.index:0;
@@ -133,7 +133,7 @@ export function createFlyerPreview({form,getConfig,getExisting,getUpload,getStor
     }catch(error){if(current===revision){stage.hidden=true;status.textContent=error.message;}}
   }
   function schedule(){clearTimeout(timer);timer=setTimeout(update,180);}
-  const artworkFields=new Set(['title','description','start','type','location','food','foodDetails','benefit','speaker','audience','cost','preparation','accessibilityContact','rsvpUrl','rsvpDeadline','template','flyer','feedImage','storyImage','feedEnabled','storyEnabled','storyBackground','storyFlyerColors']);
+  const artworkFields=new Set(['title','description','start','type','location','food','foodDetails','benefit','speaker','audience','cost','preparation','accessibilityContact','rsvpUrl','rsvpDeadline','template','flyer','feedImage','storyImage','feedEnabled','storyEnabled','storyBackground','storyFlyerColors','storyTone','hashtags','captionOpening','captionAbout','captionClosing','captionLayout']);
   const artworkChange=event=>{if(artworkFields.has(event.target.name))schedule();};
   form.addEventListener('input',artworkChange);form.addEventListener('change',artworkChange);
   details.addEventListener('toggle',()=>{if(!details.open&&matchMedia('(min-width:960px)').matches){details.open=true;return;}if(details.open)update();});

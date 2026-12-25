@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {collectInsights} from '../scripts/insights.mjs';
+import {latestInsightsSnapshot} from '../docs/campaign-insights.mjs';
 const postedAt='2026-10-21T14:59:17.343Z';
 const fixture=()=>({results:{feed:{mediaId:'fixture-feed',postedAt},insights:[]},log:[]});
 test('feed snapshot eligibility starts exactly 24 hours after posting, not at the next calendar day',async()=>{
@@ -21,4 +22,15 @@ test('an unavailable eligible snapshot stays missing and is retried without inve
 });
 test('a first run after seven days does not fabricate an earlier day-1 observation',async()=>{
  const campaign=fixture();await collectInsights(campaign,{now:new Date('2026-10-29T14:59:17.343Z'),client:{request:async()=>({data:[{name:'reach',values:[{value:12}]}]})}});assert.deepEqual(campaign.results.insights.map(s=>s.day),[7]);
+});
+test('a story keeps its latest reading until insights expire, so an immediate run cannot leave it at zero',async()=>{
+ const campaign={results:{story:{mediaId:'fixture-story',postedAt},insights:[]},log:[]};let reach=0,fail=false,calls=0;
+ const client={request:async()=>{calls++;if(fail)throw Error('unavailable');return {data:[{name:'reach',values:[{value:reach}]},{name:'replies',values:[{value:0}]}]};}};
+ await collectInsights(campaign,{client,now:new Date('2026-10-21T14:59:20Z')});assert.equal(campaign.results.insights[0].metrics.reach,0);
+ assert.equal(latestInsightsSnapshot(campaign,'story'),null,'a reading within an hour of posting is not reported as the result');
+ reach=74;await collectInsights(campaign,{client,now:new Date('2026-10-21T19:00:00Z')});
+ reach=171;await collectInsights(campaign,{client,now:new Date('2026-10-22T12:00:00Z')});
+ assert.equal(campaign.results.insights.length,1);assert.equal(latestInsightsSnapshot(campaign,'story').metrics.reach,171);assert.equal(campaign.results.insights[0].recordedAt,'2026-10-22T12:00:00.000Z');
+ fail=true;await collectInsights(campaign,{client,now:new Date('2026-10-22T14:00:00Z')});assert.equal(campaign.results.insights[0].metrics.reach,171,'a failed read keeps the last count');assert.deepEqual(campaign.log,[]);
+ calls=0;await collectInsights(campaign,{client,now:new Date('2026-10-22T15:00:00Z')});assert.equal(calls,0,'story insights are gone after 24 hours');
 });

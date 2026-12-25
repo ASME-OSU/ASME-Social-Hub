@@ -45,7 +45,8 @@ try{
  assert.equal(writes.length,1);assert.deepEqual(remote.status,original.status);
  assert.equal(remote.results.feed.concurrentReceipt,'preserve');assert.deepEqual(remote.results.story,original.results.story);
  assert.equal(await page.locator('#review-list [data-detail]').count(),0);
- await page.reload();await page.locator('[data-review-queue]').click();
+ await page.reload();await page.locator('#campaign-list[aria-busy=false]').waitFor();
+ assert.equal(await page.locator('[data-review-queue]').count(),0,'Nothing to review, nothing to open');assert.equal(await page.locator('#campaign-attention').isVisible(),false);
  assert.equal(await page.locator('#review-list [data-detail]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('Warning dismissal browser check passed: BuckeyeLink story, review queue, failed write, latest receipts, and reload persistence.');

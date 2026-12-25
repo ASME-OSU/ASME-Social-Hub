@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 export async function checkPostingStatus(browser,base){
  await mkdir('test-results/posting-status',{recursive:true});
  for(const width of [1440,390])for(const theme of ['light','dark']){
-  const context=await browser.newContext({viewport:{width,height:width===390?844:1000},colorScheme:theme,reducedMotion:'reduce'});
+  const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:width===390?844:1000},colorScheme:theme,reducedMotion:'reduce'});
   try{
    const page=await context.newPage(),errors=[],writes=[];page.on('pageerror',error=>errors.push(error.message));
    const now=Date.parse('2026-10-21T16:00:00Z');await page.clock.install({time:new Date(now)});
@@ -23,7 +23,7 @@ export async function checkPostingStatus(browser,base){
     record=state==='unknown'?{}:{lastSuccessfulLiveRunAt:new Date(current-(state==='stale'?13*3600000:state==='delayed'?2*3600000:300000)).toISOString(),...(state==='failed'?{lastLiveRunAt:new Date(current-60000).toISOString(),lastLiveRunStatus:'failed'}:{})};
     await page.clock.fastForward(60000);await page.waitForFunction(state=>document.querySelector('.dispatcher-health').dataset.state===state,state);
     const attention=state==='failed'||state==='stale';
-    assert.equal(await panel.evaluate(el=>el.previousElementSibling.id),'preview-banner');
+    assert.equal(await panel.evaluate(el=>el.parentElement.matches('.dashboard-status')&&el.parentElement.previousElementSibling.id),'next-up','Status sits under the next event');
     assert.equal(await page.locator('#dispatcher-warning').isVisible(),attention);
     assert.equal(await details.evaluate(el=>el.open),false);
     assert.equal(await page.locator('#dispatcher-preview').isVisible(),false);
@@ -31,6 +31,20 @@ export async function checkPostingStatus(browser,base){
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await panel.screenshot({path:`test-results/posting-status/${width}-${theme}-${state}.png`});
    }
+   // One quiet line: the sync time is visible on a desktop, spoken on a phone, and problems show on both.
+   const sync=page.locator('#campaign-sync-status'),refresh=page.getByRole('button',{name:'Refresh campaigns'});
+   assert.match(await sync.textContent(),/^Synced \d+:\d\d [AP]M$/);assert.equal((await sync.boundingBox()).width>2,width===1440);
+   const target=await refresh.boundingBox();assert.ok(target.width>=44&&target.height>=44,'Refresh stays easy to tap');
+   await page.unroute('**/data/archive-index.json');await page.route('**/data/archive-index.json',route=>route.abort());await refresh.click();
+   await page.waitForFunction(()=>!document.querySelector('#campaign-sync-status').textContent.startsWith('Synced')&&!document.querySelector('#refresh-campaigns').disabled);
+   assert.ok((await sync.boundingBox()).width>40,'A failed refresh is shown in full');
+   const [status,message]=[await page.locator('#dispatcher-health-title').boundingBox(),await sync.boundingBox()];assert.ok(status.width>80&&status.height<40,'Posting status keeps its width beside a message');
+   assert.ok(status.x+status.width<=message.x||status.y+status.height<=message.y,'The message does not cover the status');await page.locator('.dashboard-status').screenshot({path:`test-results/posting-status/${width}-${theme}-refresh-failed.png`});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   // The connection button leads to the form that explains it.
+   await page.locator('#header-connection-pill').click();assert.match(await page.locator('#settings-connection-state').textContent(),/look around, but saving changes needs your own GitHub token/);
+   assert.ok(await page.locator('#settings-form h2').evaluate(node=>{const box=node.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;}),'The connection form is on screen');
+   assert.equal(await page.locator('#timezone-label').isVisible(),true);await page.locator('nav [data-view=dashboard]').click();
    await details.locator('summary').focus();await page.keyboard.press('Enter');
    assert.equal(await page.locator('#dispatcher-preview').isVisible(),true);
    assert.equal(await page.locator('#dispatcher-actions-link').isVisible(),true);
