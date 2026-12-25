@@ -243,7 +243,7 @@ main{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),line
 @media(max-width:699px){#sign-in-button{width:100%}}
 
 /* Settings: adding a year and switching years are separate steps. */
-.academic-years-panel [data-year-add],.token-connection>.field-help+label{margin-top:20px}
+.academic-years-panel [data-year-add],.token-connection>.subtle+label{margin-top:20px}
 .academic-years-panel form+form{margin-top:28px}
 .academic-years-panel form~.field-help{margin:16px 0 0}
 .academic-years-panel form~.field-help:empty{display:none}

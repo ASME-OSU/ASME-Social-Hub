@@ -79,14 +79,14 @@ export async function checkSignIn(browser,base){
    // A saved token hides the sign-in button, so only one rule is left between the status and the token form.
    const spacing=()=>page.evaluate(()=>{
     const box=selector=>document.querySelector(selector).getBoundingClientRect(),form=document.querySelector('#token-connection');
-    return {rule:parseFloat(getComputedStyle(form).borderTopWidth),toForm:box('#token-connection>summary').top-box('#settings-connection-state').bottom,betweenYears:box('[data-year-activate]').top-box('[data-year-add] button').bottom,yearHelp:box('[data-year-connection]').top-box('[data-year-activate]').bottom};
+    return {rule:parseFloat(getComputedStyle(form).borderTopWidth),toForm:box('#token-connection>summary').top-box('#settings-connection-state').bottom,betweenYears:box('[data-year-activate]').top-box('[data-year-add] button').bottom,yearHelp:box('[data-year-connection]').top-box('[data-year-activate]').bottom,ownerLabel:box('#token-connection>.subtle+label').top-box('#token-connection>.subtle').bottom};
    });
    await page.keyboard.press('Escape');await page.locator('#header-connection-pill').click();const apart=await spacing();
    assert.equal(apart.rule,1,'The sign-in button and the token form are separated');assert.ok(apart.betweenYears>=24,`Year forms are ${apart.betweenYears}px apart`);assert.ok(apart.yearHelp>=12,`Year help is ${apart.yearHelp}px below its buttons`);
    await page.locator('.academic-years-panel').screenshot({path:`test-results/sign-in/${width}-${colorScheme}-years.png`});
    await page.locator('#token-connection>summary').click();await page.locator('[name=token]').fill('mock-fixture-token-not-a-credential');await page.locator('#connect-token').click();
    await page.waitForFunction(()=>/Token connected/.test(document.querySelector('#settings-connection-state').textContent));assert.equal(await page.locator('#sign-in-panel').isVisible(),false);
-   const joined=await spacing();assert.equal(joined.rule,0,'One rule, not two with an empty gap');assert.ok(joined.toForm<=16,`The token form is ${joined.toForm}px below the status`);
+   const joined=await spacing();assert.equal(joined.rule,0,'One rule, not two with an empty gap');assert.ok(joined.toForm<=16,`The token form is ${joined.toForm}px below the status`);assert.ok(joined.ownerLabel>=20,`Repository owner is ${joined.ownerLabel}px below the help text`);
    await page.locator('#settings-form').screenshot({path:`test-results/sign-in/${width}-${colorScheme}-token.png`});
    assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
   }finally{await context.close();}
