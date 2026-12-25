@@ -236,6 +236,14 @@ main{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),line
 #sign-in-start .field-help{margin:0}
 #sign-out-button{min-height:44px}
 .token-connection:not(.is-optional)>summary{display:none}
-.token-connection.is-optional{border-top:1px solid var(--line);padding-top:6px}
+/* With a token connected there is no sign-in button above, and the status line already has its own rule. */
+.sign-in-panel:not([hidden])~.token-connection.is-optional{border-top:1px solid var(--line);padding-top:6px}
+.sign-in-panel[hidden]~.token-connection.is-optional{margin-top:-14px}
 .token-connection.is-optional>summary{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
 @media(max-width:699px){#sign-in-button{width:100%}}
+
+/* Settings: adding a year and switching years are separate steps. */
+.academic-years-panel [data-year-add],.token-connection>.field-help+label{margin-top:20px}
+.academic-years-panel form+form{margin-top:28px}
+.academic-years-panel form~.field-help{margin:16px 0 0}
+.academic-years-panel form~.field-help:empty{display:none}
