@@ -1,22 +1,6 @@
 {
-  "generatedAt": "2026-12-25T14:16:30.787Z",
+  "generatedAt": "2026-12-26T13:41:49.531Z",
   "events": [
-    {
-      "id": "2ddh0v5kl4airldnge5gnipank@google.com::2026-12-25T00:00:00.000Z",
-      "title": "Christmas - offices closed",
-      "start": "2026-12-25T00:00:00.000Z",
-      "end": "2026-12-26T00:00:00.000Z",
-      "allDay": true,
-      "location": "",
-      "description": "",
-      "url": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-      "updated": "2026-07-09T23:08:43.000Z",
-      "source": {
-        "kind": "ical",
-        "uid": "2ddh0v5kl4airldnge5gnipank@google.com::2026-12-25T00:00:00.000Z",
-        "calendarUid": "2ddh0v5kl4airldnge5gnipank@google.com"
-      }
-    },
     {
       "id": "4iv6j350dbd1fda87s5mii63d1@google.com::2026-12-28T00:00:00.000Z",
       "title": "Academic Winter Recess",
@@ -110,7 +94,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-01-20T22:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
@@ -142,7 +127,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-02-03T22:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
@@ -174,7 +160,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-02-17T22:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
@@ -238,7 +225,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-03-03T22:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
@@ -302,7 +290,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-03-31T21:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
@@ -318,7 +307,8 @@
       "source": {
         "kind": "ical",
         "uid": "3bts5beuldhplh23g9uiba65el@google.com::2027-04-14T21:30:00.000Z",
-        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com"
+        "calendarUid": "3bts5beuldhplh23g9uiba65el@google.com",
+        "recurring": true
       }
     },
     {
