@@ -1,7 +1,7 @@
 {
-  "lastLiveRunAt": "2026-12-27T13:33:27.100Z",
+  "lastLiveRunAt": "2026-12-27T15:39:27.469Z",
   "lastLiveRunStatus": "success",
-  "lastSuccessfulLiveRunAt": "2026-12-27T13:33:27.100Z",
-  "runId": "52116214633",
-  "event": "schedule"
+  "lastSuccessfulLiveRunAt": "2026-12-27T15:39:27.469Z",
+  "runId": "52131587122",
+  "event": "workflow_dispatch"
 }
