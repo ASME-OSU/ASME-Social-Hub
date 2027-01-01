@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T12:26:49.067Z",
+  "generatedAt": "2027-01-01T15:21:37.701Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2027-01-01T12:26:48.879Z",
+    "checkedAt": "2027-01-01T15:21:37.510Z",
     "expiresAt": "2027-02-14T03:41:55.439Z",
-    "daysRemaining": 43.63549259259259
+    "daysRemaining": 43.51409640046296
   },
   "dispatcher": {
     "lastLiveRunAt": "2027-01-01T12:26:48.800Z",
@@ -41,28 +41,8 @@
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-    "generatedAt": "2026-12-31T14:53:10.351Z",
+    "generatedAt": "2027-01-01T15:21:36.913Z",
     "candidates": [
-      {
-        "id": "4iv6j350dbd1fda87s5mii63d1@google.com::2026-12-28T00:00:00.000Z",
-        "title": "Academic Winter Recess",
-        "start": "2026-12-28T00:00:00.000Z",
-        "end": "2027-01-01T00:00:00.000Z",
-        "allDay": true,
-        "uid": "4iv6j350dbd1fda87s5mii63d1@google.com::2026-12-28T00:00:00.000Z",
-        "source": {
-          "uid": "4iv6j350dbd1fda87s5mii63d1@google.com::2026-12-28T00:00:00.000Z",
-          "calendarUid": "4iv6j350dbd1fda87s5mii63d1@google.com"
-        },
-        "dueAt": {
-          "feed": "2026-12-20T17:00:00.000Z",
-          "story": "2026-12-24T17:00:00.000Z"
-        },
-        "scheduleInvalid": {
-          "feed": false,
-          "story": false
-        }
-      },
       {
         "id": "27ammh97n9us8eb8cfi07rs47u@google.com::2027-01-01T00:00:00.000Z",
         "title": "New Year's Day",
