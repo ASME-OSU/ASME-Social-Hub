@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T03:39:41.643Z",
+  "generatedAt": "2027-01-01T11:20:57.114Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,14 +30,14 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2027-01-01T03:39:41.403Z",
+    "checkedAt": "2027-01-01T11:20:56.877Z",
     "expiresAt": "2027-02-14T03:41:55.439Z",
-    "daysRemaining": 44.00155134259259
+    "daysRemaining": 43.681233356481485
   },
   "dispatcher": {
-    "lastLiveRunAt": "2027-01-01T03:39:41.311Z",
+    "lastLiveRunAt": "2027-01-01T11:20:56.733Z",
     "lastLiveRunStatus": "success",
-    "lastSuccessfulLiveRunAt": "2027-01-01T03:39:41.311Z"
+    "lastSuccessfulLiveRunAt": "2027-01-01T11:20:56.733Z"
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
