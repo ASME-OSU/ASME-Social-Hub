@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T08:17:11.590Z",
+  "generatedAt": "2027-01-02T14:01:29.159Z",
   "activeYear": "2026-27",
   "config": {
     "timezone": "America/New_York",
@@ -30,9 +30,9 @@
     "status": "healthy",
     "warning": false,
     "configured": true,
-    "checkedAt": "2027-01-02T08:17:11.338Z",
+    "checkedAt": "2027-01-02T14:01:28.873Z",
     "expiresAt": "2027-03-02T16:38:37.359Z",
-    "daysRemaining": 59.34821783564815
+    "daysRemaining": 59.10912599537037
   },
   "dispatcher": {
     "lastLiveRunAt": "2027-01-02T08:17:11.229Z",
@@ -41,28 +41,8 @@
   },
   "calendar": {
     "feedUrl": "https://calendar.google.com/calendar/ical/c93730cdacb567b0f010d1367080e3028ec5c7657d9713b675ac9e5c437b9fba%40group.calendar.google.com/public/basic.ics",
-    "generatedAt": "2027-01-01T15:21:36.913Z",
+    "generatedAt": "2027-01-02T14:01:28.359Z",
     "candidates": [
-      {
-        "id": "27ammh97n9us8eb8cfi07rs47u@google.com::2027-01-01T00:00:00.000Z",
-        "title": "New Year's Day",
-        "start": "2027-01-01T00:00:00.000Z",
-        "end": "2027-01-02T00:00:00.000Z",
-        "allDay": true,
-        "uid": "27ammh97n9us8eb8cfi07rs47u@google.com::2027-01-01T00:00:00.000Z",
-        "source": {
-          "uid": "27ammh97n9us8eb8cfi07rs47u@google.com::2027-01-01T00:00:00.000Z",
-          "calendarUid": "27ammh97n9us8eb8cfi07rs47u@google.com"
-        },
-        "dueAt": {
-          "feed": "2026-12-24T17:00:00.000Z",
-          "story": "2026-12-28T17:00:00.000Z"
-        },
-        "scheduleInvalid": {
-          "feed": false,
-          "story": false
-        }
-      },
       {
         "id": "5mdepjeq9ajchmilcokqhb3bn2@google.com::2027-01-04T00:00:00.000Z",
         "title": "Initial Fee Due Date",
